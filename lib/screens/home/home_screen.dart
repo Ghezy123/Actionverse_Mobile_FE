@@ -1,0 +1,361 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../core/theme/app_theme.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/catalog_provider.dart';
+import '../../providers/wishlist_provider.dart';
+import '../../widgets/product_card.dart';
+import '../../widgets/state_views.dart';
+import '../auth/login_screen.dart';
+import '../catalog/all_categories_screen.dart';
+import '../catalog/product_detail_screen.dart';
+import '../catalog/search_result_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  final ValueChanged<int> onNavigateTab;
+
+  const HomeScreen({super.key, required this.onNavigateTab});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  // 4 Kategori MVP sesuai PRD 2.3 (menggantikan 'Custom' di Figma -> 'Mecha')
+  static const List<Map<String, String>> _defaultCategories = [
+    {'name': 'Mecha', 'slug': 'mecha'},
+    {'name': 'Anime', 'slug': 'anime'},
+    {'name': 'Heroes', 'slug': 'heroes'},
+    {'name': 'Kaiju', 'slug': 'kaiju'},
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CatalogProvider>().loadHomeData();
+    });
+  }
+
+  void _openSearch({String? categorySlug, String? categoryName}) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SearchResultScreen(
+          initialCategorySlug: categorySlug,
+          initialCategoryName: categoryName,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleToggleWishlist(int productId) async {
+    final loggedIn = await LoginScreen.requireLogin(context);
+    if (!loggedIn || !mounted) return;
+    await context.read<WishlistProvider>().toggleWishlist(productId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final catalog = context.watch<CatalogProvider>();
+    final wishlist = context.watch<WishlistProvider>();
+    final isLoggedIn = context.watch<AuthProvider>().isLoggedIn;
+
+    final displayCategories = catalog.categories.isNotEmpty
+        ? catalog.categories.take(4).toList()
+        : null;
+
+    return Container(
+      decoration: const BoxDecoration(gradient: AppTheme.softBgGradient),
+      child: SafeArea(
+        child: RefreshIndicator(
+          color: AppTheme.pinkAccent,
+          onRefresh: () => catalog.loadHomeData(),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header: Logo & Search icon
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: 82,
+                      height: 82,
+                      fit: BoxFit.contain,
+                    ),
+                    IconButton(
+                      onPressed: () => _openSearch(),
+                      icon: const Icon(
+                        Icons.search_rounded,
+                        size: 32,
+                        color: Color(0xFF9E9E9E),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+
+                // Promo Banner matching Figma (#EFC9D2 + #E6808D bottom pill)
+                GestureDetector(
+                  onTap: () => _openSearch(),
+                  child: Container(
+                    height: 150,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: AppTheme.bannerBg,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 6,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          right: 16,
+                          top: 16,
+                          child: Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 64,
+                            color: Colors.white.withValues(alpha: 0.5),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Container(
+                            height: 44,
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: AppTheme.pinkAccent,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            child: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'New Arrivals! Up to 50% Off',
+                                maxLines: 1,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Categories Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Categories',
+                      style: TextStyle(
+                        fontSize: 23,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.darkText,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const AllCategoriesScreen(),
+                          ),
+                        );
+                      },
+                      child: const Text(
+                        'See All',
+                        style: TextStyle(
+                          color: AppTheme.pinkLink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // 4 Category Circles matching Figma
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(4, (idx) {
+                    final name = displayCategories != null &&
+                            idx < displayCategories.length
+                        ? displayCategories[idx].name
+                        : _defaultCategories[idx]['name']!;
+                    final slug = displayCategories != null &&
+                            idx < displayCategories.length
+                        ? displayCategories[idx].slug
+                        : _defaultCategories[idx]['slug']!;
+                    final imgUrl = displayCategories != null &&
+                            idx < displayCategories.length
+                        ? displayCategories[idx].imageUrl
+                        : null;
+
+                    return GestureDetector(
+                      onTap: () =>
+                          _openSearch(categorySlug: slug, categoryName: name),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 68,
+                            height: 68,
+                            decoration: BoxDecoration(
+                              color: AppTheme.categoryCircleBg,
+                              shape: BoxShape.circle,
+                              border: idx == 0
+                                  ? Border.all(
+                                      color: AppTheme.pinkAccent,
+                                      width: 2.5,
+                                    )
+                                  : null,
+                            ),
+                            child: ClipOval(
+                              child: imgUrl != null && imgUrl.isNotEmpty
+                                  ? Image.network(
+                                      imgUrl,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) => Icon(
+                                        _categoryIcon(name),
+                                        color: AppTheme.pinkAccent,
+                                        size: 28,
+                                      ),
+                                    )
+                                  : Icon(
+                                      _categoryIcon(name),
+                                      color: AppTheme.pinkAccent,
+                                      size: 28,
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            name,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              color: Colors.black.withValues(alpha: 0.6),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ),
+                const SizedBox(height: 26),
+
+                // Featured Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Featured',
+                      style: TextStyle(
+                        fontSize: 23,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.darkText,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => _openSearch(),
+                      child: const Text(
+                        'Explore',
+                        style: TextStyle(
+                          color: AppTheme.pinkLink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // Featured Products (Zero Dummy Data: Loading / Error / Empty / API Data)
+                if (catalog.isHomeLoading)
+                  const SizedBox(
+                    height: 220,
+                    child: LoadingStateView(message: 'Memuat katalog produk...'),
+                  )
+                else if (catalog.homeError != null)
+                  ErrorStateView(
+                    message: catalog.homeError!,
+                    onRetry: () => catalog.loadHomeData(),
+                  )
+                else if (catalog.featuredProducts.isEmpty)
+                  EmptyStateView(
+                    icon: Icons.inventory_2_outlined,
+                    title: 'Belum Ada Produk',
+                    subtitle:
+                        'Produk unggulan akan tampil di sini setelah Back-End terhubung.',
+                    actionLabel: 'Muat Ulang',
+                    onAction: () => catalog.loadHomeData(),
+                  )
+                else
+                  SizedBox(
+                    height: 245,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: catalog.featuredProducts.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 14),
+                      itemBuilder: (context, index) {
+                        final product = catalog.featuredProducts[index];
+                        return SizedBox(
+                          width: 162,
+                          child: ProductCard(
+                            product: product,
+                            isWishlisted: isLoggedIn &&
+                                wishlist.isWishlisted(product.id),
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      ProductDetailScreen(productId: product.id),
+                                ),
+                              );
+                            },
+                            onToggleWishlist: () =>
+                                _handleToggleWishlist(product.id),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  IconData _categoryIcon(String name) {
+    switch (name.toLowerCase()) {
+      case 'mecha':
+        return Icons.precision_manufacturing_outlined;
+      case 'anime':
+        return Icons.auto_awesome_outlined;
+      case 'heroes':
+        return Icons.shield_outlined;
+      case 'kaiju':
+        return Icons.pest_control_outlined;
+      default:
+        return Icons.category_outlined;
+    }
+  }
+}
