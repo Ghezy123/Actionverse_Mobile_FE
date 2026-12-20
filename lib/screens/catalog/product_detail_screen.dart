@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_snackbar.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/product_model.dart';
 import '../../providers/auth_provider.dart';
@@ -64,12 +65,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (ok) {
       final isSaved =
           context.read<WishlistProvider>().isWishlisted(_product!.id);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isSaved ? 'Ditambahkan ke Wishlist' : 'Dihapus dari Wishlist',
-          ),
-        ),
+      AppSnackBar.success(
+        context,
+        isSaved ? 'Ditambahkan ke Wishlist' : 'Dihapus dari Wishlist',
       );
     }
   }
@@ -80,9 +78,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (product == null || variant == null) return;
 
     if (!variant.isInStock) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Stok varian ini sedang habis')),
-      );
+      AppSnackBar.error(context, 'Stok varian ini sedang habis');
       return;
     }
 
@@ -98,16 +94,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? '${product.name} (${variant.name}) masuk ke Keranjang!'
-              : (cart.errorMessage ?? 'Gagal menambahkan ke keranjang'),
-        ),
-        backgroundColor: ok ? AppTheme.pinkAccent : Colors.redAccent,
-      ),
-    );
+    if (ok) {
+      AppSnackBar.success(
+        context,
+        '${product.name} (${variant.name}) masuk ke Keranjang!',
+      );
+    } else {
+      AppSnackBar.error(
+        context,
+        cart.errorMessage ?? 'Gagal menambahkan ke keranjang',
+      );
+    }
   }
 
   @override

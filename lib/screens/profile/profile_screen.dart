@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_snackbar.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
@@ -85,15 +86,14 @@ class ProfileScreen extends StatelessWidget {
                   );
                   if (!ctx.mounted) return;
                   Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        ok
-                            ? 'Profil berhasil diperbarui'
-                            : (auth.errorMessage ?? 'Gagal memperbarui profil'),
-                      ),
-                    ),
-                  );
+                  if (ok) {
+                    AppSnackBar.success(context, 'Profil berhasil diperbarui');
+                  } else {
+                    AppSnackBar.error(
+                      context,
+                      auth.errorMessage ?? 'Gagal memperbarui profil',
+                    );
+                  }
                 },
               ),
             ],

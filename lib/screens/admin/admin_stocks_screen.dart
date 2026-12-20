@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_snackbar.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/validators.dart';
 import '../../models/product_model.dart';
@@ -235,16 +236,18 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
                               );
                               if (!ctx.mounted) return;
                               Navigator.pop(ctx);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    ok
-                                        ? 'Produk berhasil disimpan'
-                                        : (admin.errorMessage ??
-                                            'Gagal menyimpan produk'),
-                                  ),
-                                ),
-                              );
+                              if (ok) {
+                                AppSnackBar.success(
+                                  context,
+                                  'Produk berhasil disimpan',
+                                );
+                              } else {
+                                AppSnackBar.error(
+                                  context,
+                                  admin.errorMessage ??
+                                      'Gagal menyimpan produk',
+                                );
+                              }
                             },
                     ),
                   ],

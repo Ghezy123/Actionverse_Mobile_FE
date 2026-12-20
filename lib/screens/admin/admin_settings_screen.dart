@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_snackbar.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/admin_provider.dart';
 import '../../providers/auth_provider.dart';
@@ -47,15 +48,14 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       );
     }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          (profileOk && passOk)
-              ? 'Pengaturan admin disimpan'
-              : (auth.errorMessage ?? 'Gagal menyimpan pengaturan'),
-        ),
-      ),
-    );
+    if (profileOk && passOk) {
+      AppSnackBar.success(context, 'Pengaturan admin disimpan');
+    } else {
+      AppSnackBar.error(
+        context,
+        auth.errorMessage ?? 'Gagal menyimpan pengaturan',
+      );
+    }
   }
 
   Future<void> _logout() async {

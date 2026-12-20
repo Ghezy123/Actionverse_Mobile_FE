@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_snackbar.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/address_model.dart';
 import '../../providers/cart_provider.dart';
@@ -218,20 +219,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Future<void> _placeOrder() async {
     final address = _selectedAddress;
     if (address == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Pilih atau tambahkan alamat pengiriman terlebih dahulu.'),
-        ),
+      AppSnackBar.error(
+        context,
+        'Pilih atau tambahkan alamat pengiriman terlebih dahulu.',
       );
       return;
     }
 
     final cartProvider = context.read<CartProvider>();
     if (cartProvider.cart.isEmpty || cartProvider.cart.hasStockIssue) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Keranjang kosong atau ada item melebihi stok.'),
-        ),
+      AppSnackBar.error(
+        context,
+        'Keranjang kosong atau ada item melebihi stok.',
       );
       return;
     }
@@ -258,11 +257,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(orderProvider.errorMessage ?? 'Gagal membuat pesanan'),
-          backgroundColor: Colors.redAccent,
-        ),
+      AppSnackBar.error(
+        context,
+        orderProvider.errorMessage ?? 'Gagal membuat pesanan',
       );
     }
   }

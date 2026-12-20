@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_snackbar.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/order_model.dart';
 import '../../providers/admin_provider.dart';
@@ -97,16 +98,17 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                           );
                           if (!ctx.mounted) return;
                           Navigator.pop(ctx);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                ok
-                                    ? 'Status pesanan diperbarui'
-                                    : (admin.errorMessage ??
-                                        'Gagal memperbarui status'),
-                              ),
-                            ),
-                          );
+                          if (ok) {
+                            AppSnackBar.success(
+                              context,
+                              'Status pesanan diperbarui',
+                            );
+                          } else {
+                            AppSnackBar.error(
+                              context,
+                              admin.errorMessage ?? 'Gagal memperbarui status',
+                            );
+                          }
                         },
                 ),
               ],

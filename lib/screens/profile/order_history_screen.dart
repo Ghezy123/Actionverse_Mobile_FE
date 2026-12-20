@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_snackbar.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/order_model.dart';
 import '../../providers/auth_provider.dart';
@@ -159,15 +160,17 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                           .cancelOrder(resolvedOrder.id);
                       if (!ctx.mounted) return;
                       Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            ok
-                                ? 'Pesanan berhasil dibatalkan'
-                                : 'Gagal membatalkan pesanan',
-                          ),
-                        ),
-                      );
+                      if (ok) {
+                        AppSnackBar.success(
+                          context,
+                          'Pesanan berhasil dibatalkan',
+                        );
+                      } else {
+                        AppSnackBar.error(
+                          context,
+                          'Gagal membatalkan pesanan',
+                        );
+                      }
                     },
                     child: const Text('Batalkan Pesanan'),
                   ),

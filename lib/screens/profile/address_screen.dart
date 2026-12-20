@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_snackbar.dart';
 import '../../core/utils/validators.dart';
 import '../../models/address_model.dart';
 import '../../providers/auth_provider.dart';
@@ -179,16 +180,18 @@ class _AddressScreenState extends State<AddressScreen> {
                               );
                               if (!ctx.mounted) return;
                               Navigator.pop(ctx);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    ok
-                                        ? 'Alamat berhasil disimpan'
-                                        : (orderProvider.errorMessage ??
-                                            'Gagal menyimpan alamat'),
-                                  ),
-                                ),
-                              );
+                              if (ok) {
+                                AppSnackBar.success(
+                                  context,
+                                  'Alamat berhasil disimpan',
+                                );
+                              } else {
+                                AppSnackBar.error(
+                                  context,
+                                  orderProvider.errorMessage ??
+                                      'Gagal menyimpan alamat',
+                                );
+                              }
                             },
                     ),
                   ],

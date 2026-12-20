@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_snackbar.dart';
 import '../../core/utils/formatters.dart';
 import '../../providers/notification_provider.dart';
 import '../../widgets/app_page_header.dart';
@@ -58,11 +59,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           ? null
                           : () {
                               provider.markAllAsRead();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                      'Semua notifikasi ditandai sudah dibaca'),
-                                ),
+                              AppSnackBar.success(
+                                context,
+                                'Semua notifikasi ditandai sudah dibaca',
                               );
                             },
                       child: const Text(

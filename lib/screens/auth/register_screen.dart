@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_snackbar.dart';
 import '../../core/utils/google_auth_helper.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
@@ -52,12 +53,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       context.read<WishlistProvider>().loadWishlists();
       Navigator.of(context).pop(true);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(auth.errorMessage ?? 'Registrasi gagal'),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
+      AppSnackBar.error(context, auth.errorMessage ?? 'Registrasi gagal');
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_snackbar.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_page_header.dart';
@@ -42,16 +43,12 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
     if (!mounted) return;
     if (ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Kata sandi berhasil diperbarui')),
-      );
+      AppSnackBar.success(context, 'Kata sandi berhasil diperbarui');
       Navigator.of(context).pop();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(auth.errorMessage ?? 'Gagal mengubah kata sandi'),
-          backgroundColor: Colors.redAccent,
-        ),
+      AppSnackBar.error(
+        context,
+        auth.errorMessage ?? 'Gagal mengubah kata sandi',
       );
     }
   }
