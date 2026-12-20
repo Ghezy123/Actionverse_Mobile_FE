@@ -11,12 +11,23 @@ class ApiConstants {
     defaultValue: 'https://be-action-verse-production.up.railway.app/api/v1',
   );
 
-  static String get baseUrl => _envBaseUrl;
+  static String get baseUrl {
+    final cleaned = _envBaseUrl
+        .trim()
+        .replaceAll(RegExp(r'''^["'\s]+|["'\s]+$'''), '');
+    return cleaned.isNotEmpty
+        ? cleaned
+        : 'https://be-action-verse-production.up.railway.app/api/v1';
+  }
 
-  static const String googleClientId = String.fromEnvironment(
+  static const String _envGoogleClientId = String.fromEnvironment(
     'GOOGLE_CLIENT_ID',
     defaultValue: '',
   );
+
+  static String get googleClientId => _envGoogleClientId
+      .trim()
+      .replaceAll(RegExp(r'''^["'\s]+|["'\s]+$'''), '');
 
   static const Duration requestTimeout = Duration(seconds: 20);
   static const int defaultShippingCost = 25000; // Rp 25.000 (PRD 6.2)

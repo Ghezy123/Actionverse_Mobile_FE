@@ -58,11 +58,13 @@ jobs:
           API_BASE_URL: ${{ secrets.API_BASE_URL || 'https://be-action-verse-production.up.railway.app/api/v1' }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
         run: |
+          CLEAN_API_URL=$(printf '%s' "$API_BASE_URL" | tr -d '\r\n"'\''' | xargs)
+          CLEAN_GOOGLE_ID=$(printf '%s' "$GOOGLE_CLIENT_ID" | tr -d '\r\n"'\''' | xargs)
           flutter build apk --release \
             --build-number=${{ github.run_number }} \
             --android-skip-build-dependency-validation \
-            --dart-define=API_BASE_URL="${API_BASE_URL}" \
-            --dart-define=GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID}"
+            --dart-define=API_BASE_URL="${CLEAN_API_URL}" \
+            --dart-define=GOOGLE_CLIENT_ID="${CLEAN_GOOGLE_ID}"
 
       - name: Rename APK with version
         run: |
