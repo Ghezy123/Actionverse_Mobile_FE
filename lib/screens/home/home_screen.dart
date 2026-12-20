@@ -340,19 +340,26 @@ class _HomeScreenState extends State<HomeScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(
                             catalog.promotions.length,
-                            (idx) => AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              width: _currentPromoIndex == idx ? 18 : 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: _currentPromoIndex == idx
-                                    ? AppTheme.pinkAccent
-                                    : AppTheme.pinkBorder
-                                        .withValues(alpha: 0.45),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
+                            (idx) {
+                              final safeIdx = _currentPromoIndex <
+                                      catalog.promotions.length
+                                  ? _currentPromoIndex
+                                  : 0;
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 3),
+                                width: safeIdx == idx ? 18 : 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: safeIdx == idx
+                                      ? AppTheme.pinkAccent
+                                      : AppTheme.pinkBorder
+                                          .withValues(alpha: 0.45),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ],

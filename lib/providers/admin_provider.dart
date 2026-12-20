@@ -220,7 +220,7 @@ class AdminProvider extends ChangeNotifier {
   }
 
   Future<String?> pushPromotion(int id) async {
-    return _guard.runLocked('admin_push_promo_$id', () async {
+    return _guard.runLocked<String?>('admin_push_promo_$id', () async {
       _isMutating = true;
       _errorMessage = null;
       notifyListeners();
