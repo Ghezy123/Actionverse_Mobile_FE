@@ -175,11 +175,11 @@ class _AdminPromosScreenState extends State<AdminPromosScreen> {
                                 return;
                               }
                               final bytes = await picked.readAsBytes();
-                              if (bytes.length > 3 * 1024 * 1024) {
+                              if (bytes.length > 1 * 1024 * 1024) {
                                 if (mounted) {
                                   AppSnackBar.error(
                                     context,
-                                    'Ukuran gambar maksimal 3 MB.',
+                                    'Ukuran gambar maksimal 1 MB.',
                                   );
                                 }
                                 return;

@@ -88,7 +88,7 @@ class _CustomRequestFormScreenState extends State<CustomRequestFormScreen> {
           continue;
         }
         final bytes = await xfile.readAsBytes();
-        if (bytes.length > 3 * 1024 * 1024) {
+        if (bytes.length > 1 * 1024 * 1024) {
           skipped++;
           continue;
         }
@@ -106,7 +106,7 @@ class _CustomRequestFormScreenState extends State<CustomRequestFormScreen> {
       if (skipped > 0) {
         AppSnackBar.error(
           context,
-          '$skipped file dilewati (harus JPG/PNG/WEBP maksimal 3 MB).',
+          '$skipped file dilewati (harus JPG/PNG/WEBP maksimal 1 MB).',
         );
       }
     } on PlatformException {
@@ -384,7 +384,7 @@ class _CustomRequestFormScreenState extends State<CustomRequestFormScreen> {
                             padding: const EdgeInsets.all(14),
                             decoration: AppTheme.borderedCardDecoration(),
                             child: const Text(
-                              'Opsional: unggah hingga 5 gambar referensi (JPG/PNG/WEBP, maks. 3 MB/foto).',
+                              'Opsional: unggah hingga 5 gambar referensi (JPG/PNG/WEBP, maks. 1 MB/foto).',
                               style: TextStyle(
                                 fontSize: 12.5,
                                 color: AppTheme.mutedText,

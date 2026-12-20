@@ -12,7 +12,7 @@ class ProfileAvatarWidget extends StatelessWidget {
 
   const ProfileAvatarWidget({super.key, this.size = 68});
 
-  static const int _maxAvatarBytes = 2 * 1024 * 1024; // 2 MB
+  static const int _maxAvatarBytes = 1 * 1024 * 1024; // 1 MB
 
   String? _resolveMime(String filename) {
     final lower = filename.toLowerCase();
@@ -50,7 +50,7 @@ class ProfileAvatarWidget extends StatelessWidget {
       if (bytes.length > _maxAvatarBytes) {
         AppSnackBar.error(
           context,
-          'Ukuran foto maksimal 2 MB. Pilih gambar yang lebih kecil.',
+          'Ukuran foto maksimal 1 MB. Pilih gambar yang lebih kecil.',
         );
         return;
       }
