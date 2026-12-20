@@ -15,8 +15,7 @@ class ApiConstants {
 
   static const String googleClientId = String.fromEnvironment(
     'GOOGLE_CLIENT_ID',
-    defaultValue:
-        '98492636761-umq4015n6ulvgogco4mcceemh14nu9ve.apps.googleusercontent.com',
+    defaultValue: '',
   );
 
   static const Duration requestTimeout = Duration(seconds: 20);

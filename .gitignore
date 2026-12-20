@@ -16,6 +16,9 @@ migrate_working_dir/
 *.jks
 *.keystore
 key.properties
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+android/build/
 
 # IntelliJ related
 *.iml
