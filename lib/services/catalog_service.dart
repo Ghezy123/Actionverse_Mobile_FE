@@ -3,6 +3,7 @@ import '../core/network/api_client.dart';
 import '../core/network/api_exception.dart';
 import '../models/category_model.dart';
 import '../models/product_model.dart';
+import '../models/promotion_model.dart';
 
 class ProductListResult {
   final List<ProductModel> items;
@@ -72,6 +73,19 @@ class CatalogService {
           );
 
     return ProductListResult(items: items, meta: meta);
+  }
+
+  Future<List<PromotionModel>> getPromotions() async {
+    try {
+      final res = await _client.get(ApiConstants.promotions);
+      final raw = (res['data'] as List?) ?? const [];
+      return raw
+          .whereType<Map<String, dynamic>>()
+          .map(PromotionModel.fromJson)
+          .toList();
+    } catch (_) {
+      return const [];
+    }
   }
 
   Future<ProductModel> getProductDetail(int id) async {

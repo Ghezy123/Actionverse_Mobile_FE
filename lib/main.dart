@@ -6,6 +6,7 @@ import 'providers/admin_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/catalog_provider.dart';
+import 'providers/custom_request_provider.dart';
 import 'providers/notification_provider.dart';
 import 'providers/order_provider.dart';
 import 'providers/wishlist_provider.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => WishlistProvider(apiClient)),
         ChangeNotifierProvider(create: (_) => CartProvider(apiClient)),
         ChangeNotifierProvider(create: (_) => OrderProvider(apiClient)),
+        ChangeNotifierProvider(create: (_) => CustomRequestProvider(apiClient)),
         ChangeNotifierProvider.value(value: notificationProvider),
       ],
       child: const ActionVerseApp(),

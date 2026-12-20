@@ -48,10 +48,34 @@ class FirebaseMessagingService {
         debugPrint('[FCM] Device Token: $_fcmToken');
       }
 
-      // Terima notifikasi saat aplikasi sedang terbuka (foreground)
-      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-        final title =
-            message.notification?.title ?? 'Pembaruan Pesanan ActionVerse';
+      // Subscribe ke topic broadcast promo pelanggan (Android/iOS)
+      if (!kIsWeb) {
+        try {
+          await messaging.subscribeToTopic('all_customers');
+          debugPrint('[FCM] Subscribed to topic: all_customers');
+        } catch (e) {
+          debugPrint('[FCM] Gagal subscribe topic all_customers: $e');
+        }
+      }
+
+      // Dengarkan refresh token agar selalu terbarui di memori
+      messaging.onTokenRefresh.listen((newToken) {
+        _fcmToken = newToken;
+        debugPrint('[FCM] Token refreshed');
+      });
+
+      void recordMessage(RemoteMessage message) {
+        final type = (message.data['type'] ?? '').toString().toUpperCase();
+        String defaultTitle = 'Pembaruan ActionVerse';
+        if (type == 'PROMOTION') {
+          defaultTitle = 'Promo Terbaru ActionVerse';
+        } else if (type == 'CUSTOM_REQUEST') {
+          defaultTitle = 'Update Custom Figure';
+        } else if (type == 'ORDER') {
+          defaultTitle = 'Pembaruan Pesanan ActionVerse';
+        }
+
+        final title = message.notification?.title ?? defaultTitle;
         final body = message.notification?.body ??
             message.data['message']?.toString() ??
             'Ada pembaruan baru untuk akun Anda.';
@@ -62,20 +86,13 @@ class FirebaseMessagingService {
           message: body,
           orderId: orderId,
         );
-      });
+      }
+
+      // Terima notifikasi saat aplikasi sedang terbuka (foreground)
+      FirebaseMessaging.onMessage.listen(recordMessage);
 
       // Ketika notifikasi di-tap dari background
-      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-        final title =
-            message.notification?.title ?? 'Pembaruan Pesanan ActionVerse';
-        final body = message.notification?.body ?? '';
-        final orderId = int.tryParse(message.data['orderId']?.toString() ?? '');
-        notificationProvider.addNotification(
-          title: title,
-          message: body,
-          orderId: orderId,
-        );
-      });
+      FirebaseMessaging.onMessageOpenedApp.listen(recordMessage);
     } catch (e) {
       debugPrint(
         '[FCM] Firebase belum dikonfigurasi (tambahkan google-services.json / flutterfire configure): $e',

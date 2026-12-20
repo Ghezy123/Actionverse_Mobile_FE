@@ -109,4 +109,33 @@ class AuthService {
       },
     );
   }
+
+  Future<UserModel> uploadAvatar(MultipartUploadFile file) async {
+    final res = await _client.multipartPost(
+      ApiConstants.profileAvatar,
+      files: [file],
+      idempotencyKey: ActionGuard.generateIdempotencyKey(),
+    );
+    final data = (res['data'] as Map<String, dynamic>?) ?? res;
+    final userJson = (data['user'] as Map<String, dynamic>?) ?? data;
+    return UserModel.fromJson(userJson);
+  }
+
+  Future<UserModel> deleteAvatar() async {
+    final res = await _client.delete(ApiConstants.profileAvatar);
+    final data = (res['data'] as Map<String, dynamic>?) ?? res;
+    final userJson = (data['user'] as Map<String, dynamic>?) ?? data;
+    return UserModel.fromJson(userJson);
+  }
+
+  Future<void> updateFcmToken(String? fcmToken) async {
+    try {
+      await _client.post(
+        ApiConstants.fcmToken,
+        body: {'fcmToken': fcmToken},
+      );
+    } catch (_) {
+      // Jangan menghalangi login/logout jika sinkronisasi FCM token gagal
+    }
+  }
 }

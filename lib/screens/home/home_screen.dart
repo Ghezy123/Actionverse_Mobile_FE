@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../models/promotion_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/catalog_provider.dart';
 import '../../providers/notification_provider.dart';
@@ -23,6 +24,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final PageController _promoPageCtrl = PageController();
+  int _currentPromoIndex = 0;
+
   // 4 Kategori MVP sesuai PRD 2.3 (menggantikan 'Custom' di Figma -> 'Mecha')
   static const List<Map<String, String>> _defaultCategories = [
     {'name': 'Mecha', 'slug': 'mecha'},
@@ -37,6 +41,31 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<CatalogProvider>().loadHomeData();
     });
+  }
+
+  @override
+  void dispose() {
+    _promoPageCtrl.dispose();
+    super.dispose();
+  }
+
+  void _handlePromoTap(PromotionModel promo) {
+    final val = (promo.actionValue ?? '').trim();
+    if (promo.actionType == 'PRODUCT') {
+      final productId = int.tryParse(val);
+      if (productId != null && productId > 0) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ProductDetailScreen(productId: productId),
+          ),
+        );
+        return;
+      }
+    } else if (promo.actionType == 'CATEGORY' && val.isNotEmpty) {
+      _openSearch(categorySlug: val, categoryName: val);
+      return;
+    }
+    _openSearch();
   }
 
   void _openSearch({String? categorySlug, String? categoryName}) {
@@ -155,63 +184,180 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
 
-                // Promo Banner matching Figma (#EFC9D2 + #E6808D bottom pill)
-                GestureDetector(
-                  onTap: () => _openSearch(),
-                  child: Container(
-                    height: 150,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: AppTheme.bannerBg,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 6,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          right: 16,
-                          top: 16,
-                          child: Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 64,
-                            color: Colors.white.withValues(alpha: 0.5),
+                // Promo Banner dinamis (F-02) dengan fallback banner existing
+                if (catalog.promotions.isEmpty)
+                  GestureDetector(
+                    onTap: () => _openSearch(),
+                    child: Container(
+                      height: 150,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: AppTheme.bannerBg,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.08),
+                            blurRadius: 6,
+                            offset: const Offset(0, 3),
                           ),
-                        ),
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Container(
-                            height: 44,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: AppTheme.pinkAccent,
-                              borderRadius: BorderRadius.circular(20),
+                        ],
+                      ),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            right: 16,
+                            top: 16,
+                            child: Icon(
+                              Icons.auto_awesome_rounded,
+                              size: 64,
+                              color: Colors.white.withValues(alpha: 0.5),
                             ),
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            child: const FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                'New Arrivals! Up to 50% Off',
-                                maxLines: 1,
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w500,
+                          ),
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Container(
+                              height: 44,
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                color: AppTheme.pinkAccent,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              alignment: Alignment.center,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 14),
+                              child: const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  'New Arrivals! Up to 50% Off',
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  Column(
+                    children: [
+                      SizedBox(
+                        height: 150,
+                        child: PageView.builder(
+                          controller: _promoPageCtrl,
+                          itemCount: catalog.promotions.length,
+                          onPageChanged: (idx) =>
+                              setState(() => _currentPromoIndex = idx),
+                          itemBuilder: (_, idx) {
+                            final promo = catalog.promotions[idx];
+                            final hasImage = promo.imageUrl != null &&
+                                promo.imageUrl!.trim().isNotEmpty;
+                            return GestureDetector(
+                              onTap: () => _handlePromoTap(promo),
+                              child: Container(
+                                height: 150,
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: AppTheme.bannerBg,
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.08),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      if (hasImage)
+                                        Image.network(
+                                          promo.imageUrl!,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) => const SizedBox
+                                              .shrink(),
+                                        ),
+                                      if (!hasImage)
+                                        Positioned(
+                                          right: 16,
+                                          top: 16,
+                                          child: Icon(
+                                            Icons.auto_awesome_rounded,
+                                            size: 64,
+                                            color: Colors.white
+                                                .withValues(alpha: 0.5),
+                                          ),
+                                        ),
+                                      Align(
+                                        alignment: Alignment.bottomCenter,
+                                        child: Container(
+                                          height: 44,
+                                          width: double.infinity,
+                                          decoration: BoxDecoration(
+                                            color: AppTheme.pinkAccent
+                                                .withValues(alpha: 0.94),
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                          ),
+                                          alignment: Alignment.center,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                          ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              promo.title,
+                                              maxLines: 1,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      if (catalog.promotions.length > 1) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(
+                            catalog.promotions.length,
+                            (idx) => AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              width: _currentPromoIndex == idx ? 18 : 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: _currentPromoIndex == idx
+                                    ? AppTheme.pinkAccent
+                                    : AppTheme.pinkBorder
+                                        .withValues(alpha: 0.45),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                             ),
                           ),
                         ),
                       ],
-                    ),
+                    ],
                   ),
-                ),
                 const SizedBox(height: 24),
 
                 // Categories Header

@@ -4,6 +4,7 @@ import '../core/network/api_client.dart';
 import '../core/utils/action_guard.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
+import '../services/firebase_messaging_service.dart';
 
 class AuthProvider extends ChangeNotifier {
   static const String _tokenKey = 'actionverse_jwt_token';
@@ -46,6 +47,7 @@ class AuthProvider extends ChangeNotifier {
         _apiClient.setToken(savedToken);
         _isGoogleSignIn = prefs.getBool(_isGoogleKey) ?? false;
         _user = await _authService.getMe();
+        _syncFcmToken();
       }
     } catch (_) {
       await _clearSession();
@@ -173,8 +175,54 @@ class AuthProvider extends ChangeNotifier {
     return result ?? false;
   }
 
+  Future<bool> uploadAvatar(MultipartUploadFile file) async {
+    final result = await _guard.runLocked('auth_upload_avatar', () async {
+      _isSubmitting = true;
+      _errorMessage = null;
+      notifyListeners();
+      try {
+        _user = await _authService.uploadAvatar(file);
+        return true;
+      } catch (e) {
+        _errorMessage = e.toString();
+        return false;
+      } finally {
+        _isSubmitting = false;
+        notifyListeners();
+      }
+    });
+    return result ?? false;
+  }
+
+  Future<bool> deleteAvatar() async {
+    final result = await _guard.runLocked('auth_delete_avatar', () async {
+      _isSubmitting = true;
+      _errorMessage = null;
+      notifyListeners();
+      try {
+        _user = await _authService.deleteAvatar();
+        return true;
+      } catch (e) {
+        _errorMessage = e.toString();
+        return false;
+      } finally {
+        _isSubmitting = false;
+        notifyListeners();
+      }
+    });
+    return result ?? false;
+  }
+
+  Future<void> _syncFcmToken() async {
+    final token = FirebaseMessagingService.fcmToken;
+    if (token != null && token.isNotEmpty && _apiClient.token != null) {
+      await _authService.updateFcmToken(token);
+    }
+  }
+
   Future<void> logout() async {
     await _guard.runLocked('auth_logout', () async {
+      await _authService.updateFcmToken(null);
       await _authService.logout();
       await _clearSession();
       notifyListeners();
@@ -197,6 +245,7 @@ class AuthProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tokenKey, token);
     await prefs.setBool(_isGoogleKey, isGoogle);
+    _syncFcmToken();
   }
 
   Future<void> _clearSession() async {

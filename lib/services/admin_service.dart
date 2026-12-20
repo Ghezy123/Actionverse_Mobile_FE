@@ -4,6 +4,7 @@ import '../core/utils/action_guard.dart';
 import '../models/admin_models.dart';
 import '../models/order_model.dart';
 import '../models/product_model.dart';
+import '../models/promotion_model.dart';
 
 class AdminService {
   final ApiClient _client;
@@ -98,5 +99,53 @@ class AdminService {
         .whereType<Map<String, dynamic>>()
         .map(AdminCustomerModel.fromJson)
         .toList();
+  }
+
+  // ===== Promotions (F-02) =====
+  Future<List<PromotionModel>> getPromotions() async {
+    final res = await _client.get(ApiConstants.adminPromotions);
+    final raw = (res['data'] as List?) ?? const [];
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(PromotionModel.fromJson)
+        .toList();
+  }
+
+  Future<PromotionModel> createPromotion({
+    required Map<String, String> fields,
+    MultipartUploadFile? imageFile,
+  }) async {
+    final res = await _client.multipartPost(
+      ApiConstants.adminPromotions,
+      fields: fields,
+      files: imageFile != null ? [imageFile] : const [],
+      idempotencyKey: ActionGuard.generateIdempotencyKey(),
+    );
+    final data = (res['data'] as Map<String, dynamic>?) ?? res;
+    return PromotionModel.fromJson(data);
+  }
+
+  Future<PromotionModel> updatePromotion(
+    int id, {
+    required Map<String, String> fields,
+    MultipartUploadFile? imageFile,
+  }) async {
+    final res = await _client.multipartPost(
+      ApiConstants.adminPromotionDetail(id),
+      method: 'PUT',
+      fields: fields,
+      files: imageFile != null ? [imageFile] : const [],
+    );
+    final data = (res['data'] as Map<String, dynamic>?) ?? res;
+    return PromotionModel.fromJson(data);
+  }
+
+  Future<String> pushPromotion(int id) async {
+    final res = await _client.post(ApiConstants.adminPromotionPush(id));
+    return res['message']?.toString() ?? 'Notifikasi promo berhasil diproses.';
+  }
+
+  Future<void> deletePromotion(int id) async {
+    await _client.delete(ApiConstants.adminPromotionDetail(id));
   }
 }

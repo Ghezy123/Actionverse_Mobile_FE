@@ -63,9 +63,25 @@ class ApiConstants {
 
   // Profile & Addresses (Customer)
   static const String profile = '/profile';
+  static const String profileAvatar = '/profile/avatar';
+  static const String fcmToken = '/profile/fcm-token';
   static const String changePassword = '/profile/password';
   static const String addresses = '/addresses';
   static String addressDetail(int id) => '/addresses/$id';
+
+  // Promotions (F-02)
+  static const String promotions = '/promotions';
+  static const String adminPromotions = '/admin/promotions';
+  static String adminPromotionDetail(int id) => '/admin/promotions/$id';
+  static String adminPromotionPush(int id) => '/admin/promotions/$id/push';
+
+  // Custom Action Figure Requests (F-03)
+  static const String customRequests = '/custom-requests';
+  static String customRequestDetail(int id) => '/custom-requests/$id';
+  static String customRequestRespond(int id) => '/custom-requests/$id/respond';
+  static const String adminCustomRequests = '/admin/custom-requests';
+  static String adminCustomRequestDetail(int id) =>
+      '/admin/custom-requests/$id';
 
   // Checkout & Orders (Customer)
   static const String checkout = '/orders/checkout';

@@ -4,6 +4,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../providers/admin_provider.dart';
 import '../../widgets/state_views.dart';
+import 'admin_custom_requests_screen.dart';
+import 'admin_promos_screen.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key});
@@ -103,6 +105,43 @@ class AdminDashboardScreen extends StatelessWidget {
                         title: 'Total Products',
                         value: '${d.totalProducts}',
                         icon: Icons.inventory_2_outlined,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Quick Management Shortcuts (F-02 Promo & F-03 Custom Requests)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _QuickActionCard(
+                          title: 'Kelola Promo',
+                          subtitle: 'Banner & Push',
+                          icon: Icons.campaign_outlined,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const AdminPromosScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _QuickActionCard(
+                          title: 'Custom Requests',
+                          subtitle: '3D Figure Kustom',
+                          icon: Icons.auto_awesome_outlined,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const AdminCustomRequestsScreen(),
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ],
                   ),
@@ -256,6 +295,71 @@ class AdminDashboardScreen extends StatelessWidget {
             ),
           ),
         ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickActionCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _QuickActionCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: AppTheme.borderedCardDecoration(),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: AppTheme.pinkAccent.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: AppTheme.pinkAccent, size: 20),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.darkText,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppTheme.mutedText,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

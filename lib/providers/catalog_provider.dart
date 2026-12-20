@@ -3,6 +3,7 @@ import '../core/network/api_client.dart';
 import '../core/network/api_exception.dart';
 import '../models/category_model.dart';
 import '../models/product_model.dart';
+import '../models/promotion_model.dart';
 import '../services/catalog_service.dart';
 
 class CatalogProvider extends ChangeNotifier {
@@ -13,6 +14,7 @@ class CatalogProvider extends ChangeNotifier {
   List<CategoryModel> _categories = [];
   List<ProductModel> _featuredProducts = [];
   List<ProductModel> _catalogProducts = [];
+  List<PromotionModel> _promotions = [];
   PaginationMeta _meta =
       const PaginationMeta(page: 1, limit: 12, totalItems: 0, totalPages: 1);
 
@@ -31,6 +33,7 @@ class CatalogProvider extends ChangeNotifier {
   List<CategoryModel> get categories => _categories;
   List<ProductModel> get featuredProducts => _featuredProducts;
   List<ProductModel> get catalogProducts => _catalogProducts;
+  List<PromotionModel> get promotions => _promotions;
   PaginationMeta get meta => _meta;
 
   bool get isHomeLoading => _isHomeLoading;
@@ -53,9 +56,11 @@ class CatalogProvider extends ChangeNotifier {
       final results = await Future.wait([
         _catalogService.getCategories(),
         _catalogService.getProducts(featured: true, limit: 10),
+        _catalogService.getPromotions(),
       ]);
       _categories = results[0] as List<CategoryModel>;
       _featuredProducts = (results[1] as ProductListResult).items;
+      _promotions = results[2] as List<PromotionModel>;
     } catch (e) {
       _homeError = e.toString();
     } finally {

@@ -9,8 +9,10 @@ import '../../providers/order_provider.dart';
 import '../../providers/wishlist_provider.dart';
 import '../../widgets/app_page_header.dart';
 import '../../widgets/gradient_button.dart';
+import '../../widgets/profile_avatar_widget.dart';
 import '../../widgets/state_views.dart';
 import '../auth/login_screen.dart';
+import '../custom/custom_request_list_screen.dart';
 import 'address_screen.dart';
 import 'help_support_screen.dart';
 import 'notifications_screen.dart';
@@ -197,26 +199,10 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   children: [
 
-              // User header matching Figma
+              // User header matching Figma + F-01 Upload Foto Profil
               Row(
                 children: [
-                  Container(
-                    width: 68,
-                    height: 68,
-                    decoration: BoxDecoration(
-                      color: AppTheme.categoryCircleBg,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppTheme.gradientEnd,
-                        width: 2.5,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.person_rounded,
-                      size: 36,
-                      color: AppTheme.gradientEnd,
-                    ),
-                  ),
+                  const ProfileAvatarWidget(size: 68),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -278,6 +264,18 @@ class ProfileScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const OrderHistoryScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 14),
+              _ProfileMenuCard(
+                icon: Icons.auto_awesome_outlined,
+                title: 'Request Custom Figure',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const CustomRequestListScreen(),
                     ),
                   );
                 },

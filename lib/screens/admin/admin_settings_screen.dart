@@ -6,6 +6,7 @@ import '../../core/utils/validators.dart';
 import '../../providers/admin_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/gradient_button.dart';
+import '../../widgets/profile_avatar_widget.dart';
 import '../main_shell.dart';
 
 class AdminSettingsScreen extends StatefulWidget {
@@ -96,6 +97,8 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+              const Center(child: ProfileAvatarWidget(size: 76)),
+              const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(

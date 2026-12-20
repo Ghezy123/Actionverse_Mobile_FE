@@ -2,8 +2,23 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import '../constants/api_constants.dart';
 import 'api_exception.dart';
+
+class MultipartUploadFile {
+  final String fieldName;
+  final Uint8List bytes;
+  final String filename;
+  final String mimeType;
+
+  const MultipartUploadFile({
+    required this.fieldName,
+    required this.bytes,
+    required this.filename,
+    required this.mimeType,
+  });
+}
 
 /// HTTP REST client terpusat untuk seluruh modul ActionVerse Mobile.
 ///
@@ -116,46 +131,104 @@ class ApiClient {
     );
   }
 
+  Future<Map<String, dynamic>> multipartPost(
+    String path, {
+    String method = 'POST',
+    Map<String, String>? fields,
+    List<MultipartUploadFile> files = const [],
+    String? idempotencyKey,
+  }) async {
+    try {
+      final request = http.MultipartRequest(method, _buildUri(path));
+      request.headers['Accept'] = 'application/json';
+      if (_token != null) {
+        request.headers['Authorization'] = 'Bearer $_token';
+      }
+      if (idempotencyKey != null && idempotencyKey.isNotEmpty) {
+        request.headers['Idempotency-Key'] = idempotencyKey;
+      }
+      if (fields != null && fields.isNotEmpty) {
+        request.fields.addAll(fields);
+      }
+      for (final file in files) {
+        final parts = file.mimeType.split('/');
+        final mediaType = parts.length == 2
+            ? MediaType(parts[0], parts[1])
+            : MediaType('image', 'jpeg');
+        request.files.add(
+          http.MultipartFile.fromBytes(
+            file.fieldName,
+            file.bytes,
+            filename: file.filename,
+            contentType: mediaType,
+          ),
+        );
+      }
+
+      final streamed = await _httpClient
+          .send(request)
+          .timeout(const Duration(seconds: 30));
+      final response = await http.Response.fromStream(streamed);
+      return _parseResponse(response);
+    } on TimeoutException {
+      throw const ApiException(
+        'Upload ke server timeout. Periksa koneksi jaringan Anda dan coba lagi.',
+      );
+    } on http.ClientException {
+      throw const ApiException(
+        'Tidak dapat terhubung ke server. Pastikan koneksi internet aktif.',
+      );
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw ApiException('Gagal mengunggah data: $e');
+    }
+  }
+
+  Map<String, dynamic> _parseResponse(http.Response response) {
+    Map<String, dynamic> decoded = <String, dynamic>{};
+
+    if (response.body.isNotEmpty) {
+      try {
+        final parsed = jsonDecode(response.body);
+        if (parsed is Map<String, dynamic>) {
+          decoded = parsed;
+        }
+      } catch (_) {
+        // Abaikan jika server mengembalikan non-JSON
+      }
+    }
+
+    if (response.statusCode == 401) {
+      onUnauthorized?.call();
+      throw ApiException(
+        decoded['message']?.toString() ??
+            'Sesi berakhir. Silakan login kembali.',
+        statusCode: 401,
+        isUnauthorized: true,
+      );
+    }
+
+    final isHttpOk = response.statusCode >= 200 && response.statusCode < 300;
+    final isApiSuccess = decoded['success'] != false;
+
+    if (!isHttpOk || !isApiSuccess) {
+      throw ApiException(
+        decoded['message']?.toString() ??
+            'Terjadi kesalahan server (${response.statusCode})',
+        statusCode: response.statusCode,
+      );
+    }
+
+    return decoded;
+  }
+
   Future<Map<String, dynamic>> _sendRequest(
     Future<http.Response> Function() requestFn,
   ) async {
     try {
       final response = await requestFn().timeout(ApiConstants.requestTimeout);
-      Map<String, dynamic> decoded = <String, dynamic>{};
-
-      if (response.body.isNotEmpty) {
-        try {
-          final parsed = jsonDecode(response.body);
-          if (parsed is Map<String, dynamic>) {
-            decoded = parsed;
-          }
-        } catch (_) {
-          // Abaikan jika server mengembalikan non-JSON
-        }
-      }
-
-      if (response.statusCode == 401) {
-        onUnauthorized?.call();
-        throw ApiException(
-          decoded['message']?.toString() ??
-              'Sesi berakhir. Silakan login kembali.',
-          statusCode: 401,
-          isUnauthorized: true,
-        );
-      }
-
-      final isHttpOk = response.statusCode >= 200 && response.statusCode < 300;
-      final isApiSuccess = decoded['success'] != false;
-
-      if (!isHttpOk || !isApiSuccess) {
-        throw ApiException(
-          decoded['message']?.toString() ??
-              'Terjadi kesalahan server (${response.statusCode})',
-          statusCode: response.statusCode,
-        );
-      }
-
-      return decoded;
+      return _parseResponse(response);
     } on TimeoutException {
       throw const ApiException(
         'Koneksi ke server timeout. Periksa jaringan Anda dan coba lagi.',
