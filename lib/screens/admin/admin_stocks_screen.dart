@@ -5,6 +5,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/validators.dart';
 import '../../models/product_model.dart';
 import '../../providers/admin_provider.dart';
+import '../../providers/catalog_provider.dart';
 import '../../widgets/gradient_button.dart';
 import '../../widgets/product_thumbnail.dart';
 import '../../widgets/state_views.dart';
@@ -46,6 +47,23 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
     final imgCtrl =
         TextEditingController(text: existing?.primaryImageUrl ?? '');
     bool isFeatured = existing?.isFeatured ?? false;
+
+    final catalogCategories = context.read<CatalogProvider>().categories;
+    final categoryOptions = catalogCategories.isNotEmpty
+        ? catalogCategories
+            .map((c) => {'id': c.id, 'name': c.name})
+            .toList()
+        : <Map<String, dynamic>>[
+            {'id': 1, 'name': 'Mecha'},
+            {'id': 2, 'name': 'Anime'},
+            {'id': 3, 'name': 'Heroes'},
+            {'id': 4, 'name': 'Kaiju'},
+          ];
+    int selectedCategoryId = existing?.categoryId ??
+        (categoryOptions.first['id'] as int);
+    if (!categoryOptions.any((c) => c['id'] == selectedCategoryId)) {
+      selectedCategoryId = categoryOptions.first['id'] as int;
+    }
 
     await showModalBottomSheet<void>(
       context: context,
@@ -117,6 +135,27 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
+                    DropdownButtonFormField<int>(
+                      initialValue: selectedCategoryId,
+                      decoration: const InputDecoration(
+                        labelText: 'Kategori Produk',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: categoryOptions
+                          .map(
+                            (cat) => DropdownMenuItem<int>(
+                              value: cat['id'] as int,
+                              child: Text(cat['name'] as String),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          setSheetState(() => selectedCategoryId = val);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 10),
                     TextFormField(
                       controller: stockCtrl,
                       keyboardType: TextInputType.number,
@@ -139,9 +178,16 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
                       controller: descCtrl,
                       maxLines: 2,
                       decoration: const InputDecoration(
-                        labelText: 'Deskripsi',
+                        labelText: 'Deskripsi (min. 5 karakter)',
                         border: OutlineInputBorder(),
                       ),
+                      validator: (v) {
+                        final text = (v ?? '').trim();
+                        if (text.length < 5) {
+                          return 'Deskripsi minimal 5 karakter';
+                        }
+                        return null;
+                      },
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
@@ -165,13 +211,14 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
                               final stock =
                                   int.tryParse(stockCtrl.text.trim()) ?? 0;
                               final payload = <String, dynamic>{
+                                'categoryId': selectedCategoryId,
                                 'name': nameCtrl.text.trim(),
                                 'sku': skuCtrl.text.trim(),
                                 'basePrice': price,
                                 'description': descCtrl.text.trim(),
                                 'isFeatured': isFeatured,
                                 if (imgCtrl.text.trim().isNotEmpty)
-                                  'imageUrl': imgCtrl.text.trim(),
+                                  'imageUrls': [imgCtrl.text.trim()],
                                 'variants': [
                                   {
                                     'name': 'Standard',

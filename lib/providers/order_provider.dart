@@ -88,7 +88,7 @@ class OrderProvider extends ChangeNotifier {
       notifyListeners();
       try {
         await _addressService.deleteAddress(id);
-        _addresses.removeWhere((a) => a.id == id);
+        _addresses = await _addressService.getAddresses();
         return true;
       } catch (e) {
         _errorMessage = e.toString();

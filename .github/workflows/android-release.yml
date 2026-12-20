@@ -1,0 +1,72 @@
+name: Build & Auto-Release Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build Release APK & Publish to GitHub Releases
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract version from pubspec.yaml
+        id: version
+        run: |
+          RAW_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | tr -d '\r')
+          APP_VERSION=$(echo "$RAW_VERSION" | cut -d'+' -f1)
+          TAG_NAME="v${APP_VERSION}-build.${{ github.run_number }}"
+          echo "app_version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "Release tag: ${TAG_NAME}"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Build Android Release APK
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL || 'https://be-action-verse-production.up.railway.app/api/v1' }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID || '98492636761-umq4015n6ulvgogco4mcceemh14nu9ve.apps.googleusercontent.com' }}
+        run: |
+          flutter build apk --release \
+            --build-number=${{ github.run_number }} \
+            --android-skip-build-dependency-validation \
+            --dart-define=API_BASE_URL="${API_BASE_URL}" \
+            --dart-define=GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID}"
+
+      - name: Rename APK with version
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk "ActionVerse-${{ steps.version.outputs.tag_name }}.apk"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag_name }}
+          name: "ActionVerse Mobile ${{ steps.version.outputs.tag_name }}"
+          body: |
+            ## ActionVerse Mobile (${{ steps.version.outputs.tag_name }})
+            - **Back-End API:** Live Railway + TiDB Cloud
+            - **Commit:** `${{ github.sha }}`
+            - **Instalasi:** Unduh file `.apk` di bawah lalu instal di perangkat Android Anda.
+          files: |
+            ActionVerse-${{ steps.version.outputs.tag_name }}.apk

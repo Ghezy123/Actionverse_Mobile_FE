@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/google_auth_helper.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
@@ -191,15 +192,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   GoogleSignInButton(
                     onPressed: isSubmitting
                         ? null
-                        : () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Google Sign-In siap dihubungkan ke POST /api/v1/auth/google setelah Client ID & Back-End OAuth aktif.',
-                                ),
-                              ),
-                            );
-                          },
+                        : () => GoogleAuthHelper.signIn(context),
                   ),
                   const SizedBox(height: 32),
                   Row(

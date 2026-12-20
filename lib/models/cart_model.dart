@@ -30,12 +30,18 @@ class CartItemModel {
     final product = json['product'] as Map<String, dynamic>?;
     final variant = json['variant'] as Map<String, dynamic>?;
 
-    String? img = json['imageUrl']?.toString() ?? json['image_url']?.toString();
+    String? img = json['imageUrl']?.toString() ??
+        json['image_url']?.toString() ??
+        json['primary_image']?.toString();
     if (img == null && product != null) {
-      final imgs = product['images'] as List?;
-      if (imgs != null && imgs.isNotEmpty && imgs.first is Map) {
-        img = (imgs.first as Map)['imageUrl']?.toString() ??
-            (imgs.first as Map)['image_url']?.toString();
+      img = product['primary_image']?.toString() ??
+          product['primaryImage']?.toString();
+      if (img == null) {
+        final imgs = product['images'] as List?;
+        if (imgs != null && imgs.isNotEmpty && imgs.first is Map) {
+          img = (imgs.first as Map)['imageUrl']?.toString() ??
+              (imgs.first as Map)['image_url']?.toString();
+        }
       }
     }
 
@@ -100,8 +106,10 @@ class CartSummaryModel {
         : ((json['shippingCost'] as num?)?.toInt() ??
             (json['shipping_cost'] as num?)?.toInt() ??
             ApiConstants.defaultShippingCost);
-    final total =
-        (json['total'] as num?)?.toInt() ?? (subtotal + shipping);
+    final total = (json['total'] as num?)?.toInt() ??
+        (json['totalAmount'] as num?)?.toInt() ??
+        (json['total_amount'] as num?)?.toInt() ??
+        (subtotal + shipping);
 
     return CartSummaryModel(
       items: items,

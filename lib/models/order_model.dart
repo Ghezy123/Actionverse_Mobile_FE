@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class OrderItemModel {
   final int id;
   final int productId;
@@ -38,7 +40,9 @@ class OrderItemModel {
           json['variant_name_snapshot']?.toString() ??
           json['variantName']?.toString() ??
           'Standard',
-      imageUrl: json['imageUrl']?.toString() ?? json['image_url']?.toString(),
+      imageUrl: json['imageUrl']?.toString() ??
+          json['image_url']?.toString() ??
+          json['primary_image']?.toString(),
       unitPrice: (json['unitPrice'] as num?)?.toInt() ??
           (json['unit_price'] as num?)?.toInt() ??
           0,
@@ -79,14 +83,57 @@ class OrderModel {
     final rawItems = (json['items'] as List?) ??
         (json['order_items'] as List?) ??
         const [];
+
+    String formatShippingAddress(Map<String, dynamic> src) {
+      final addrObj = src['shipping_address'] ?? src['shippingAddress'];
+      Map<String, dynamic>? parsed;
+      if (addrObj is Map<String, dynamic>) {
+        parsed = addrObj;
+      } else {
+        final rawSnap = src['shippingAddressSnapshot']?.toString() ??
+            src['shipping_address_snapshot']?.toString() ??
+            '';
+        if (rawSnap.trim().startsWith('{')) {
+          try {
+            final decoded = jsonDecode(rawSnap);
+            if (decoded is Map<String, dynamic>) parsed = decoded;
+          } catch (_) {}
+        }
+        if (parsed == null) return rawSnap;
+      }
+
+      final label = parsed['label']?.toString() ?? '';
+      final recipient = parsed['recipient_name']?.toString() ??
+          parsed['recipientName']?.toString() ??
+          '';
+      final phone = parsed['phone']?.toString() ?? '';
+      final fullAddr = parsed['full_address']?.toString() ??
+          parsed['fullAddress']?.toString() ??
+          '';
+      final city = parsed['city']?.toString() ?? '';
+      final postal = parsed['postal_code']?.toString() ??
+          parsed['postalCode']?.toString() ??
+          '';
+
+      final header = [
+        if (label.isNotEmpty) label,
+        if (recipient.isNotEmpty) recipient,
+        if (phone.isNotEmpty) '($phone)',
+      ].join(' • ');
+      final body = [
+        if (fullAddr.isNotEmpty) fullAddr,
+        if (city.isNotEmpty || postal.isNotEmpty) '$city $postal'.trim(),
+      ].join(', ');
+      return [if (header.isNotEmpty) header, if (body.isNotEmpty) body]
+          .join('\n');
+    }
+
     return OrderModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
       orderNumber: json['orderNumber']?.toString() ??
           json['order_number']?.toString() ??
           '',
-      shippingAddressSnapshot: json['shippingAddressSnapshot']?.toString() ??
-          json['shipping_address_snapshot']?.toString() ??
-          '',
+      shippingAddressSnapshot: formatShippingAddress(json),
       paymentMethod: json['paymentMethod']?.toString() ??
           json['payment_method']?.toString() ??
           '',

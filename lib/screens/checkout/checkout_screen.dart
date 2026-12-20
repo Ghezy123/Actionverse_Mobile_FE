@@ -4,6 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/address_model.dart';
 import '../../providers/cart_provider.dart';
+import '../../providers/notification_provider.dart';
 import '../../providers/order_provider.dart';
 import '../../widgets/app_page_header.dart';
 import '../../widgets/gradient_button.dart';
@@ -21,24 +22,33 @@ class CheckoutScreen extends StatefulWidget {
 class _CheckoutScreenState extends State<CheckoutScreen> {
   static const List<Map<String, dynamic>> _paymentMethods = [
     {
+      'code': 'COD',
+      'label': 'Bayar di Tempat (COD)',
+      'icon': Icons.local_shipping_outlined,
+      'enabled': true,
+    },
+    {
       'code': 'QRIS',
-      'label': 'QRIS (Simulasi)',
+      'label': 'QRIS',
       'icon': Icons.qr_code_2_rounded,
+      'enabled': false,
     },
     {
       'code': 'BANK_TRANSFER',
       'label': 'Transfer Bank (BCA / Mandiri / BNI)',
       'icon': Icons.account_balance_rounded,
+      'enabled': false,
     },
     {
       'code': 'E_WALLET',
       'label': 'E-Wallet (GoPay / DANA)',
       'icon': Icons.account_balance_wallet_rounded,
+      'enabled': false,
     },
   ];
 
   AddressModel? _selectedAddress;
-  String _selectedPaymentCode = 'QRIS';
+  String _selectedPaymentCode = 'COD';
 
   @override
   void initState() {
@@ -137,27 +147,68 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Metode Pembayaran (Simulasi)',
+              'Pilih Metode Pembayaran',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 10),
-            ..._paymentMethods.map(
-              (pm) => ListTile(
+            ..._paymentMethods.map((pm) {
+              final isEnabled = pm['enabled'] == true;
+              final isSelected = _selectedPaymentCode == pm['code'];
+              return ListTile(
                 contentPadding: EdgeInsets.zero,
+                enabled: isEnabled,
                 leading: Icon(
                   pm['icon'] as IconData,
-                  color: AppTheme.pinkAccent,
+                  color: isEnabled
+                      ? AppTheme.pinkAccent
+                      : Colors.black.withValues(alpha: 0.3),
                 ),
-                title: Text(pm['label'] as String),
-                trailing: _selectedPaymentCode == pm['code']
-                    ? const Icon(Icons.check_circle, color: AppTheme.pinkAccent)
+                title: Text(
+                  pm['label'] as String,
+                  style: TextStyle(
+                    color: isEnabled
+                        ? AppTheme.darkText
+                        : Colors.black.withValues(alpha: 0.4),
+                  ),
+                ),
+                subtitle: isEnabled
+                    ? null
+                    : Text(
+                        'Tidak tersedia saat ini',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.black.withValues(alpha: 0.4),
+                        ),
+                      ),
+                trailing: isEnabled
+                    ? (isSelected
+                        ? const Icon(Icons.check_circle,
+                            color: AppTheme.pinkAccent)
+                        : null)
+                    : Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          'Nonaktif',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.black.withValues(alpha: 0.45),
+                          ),
+                        ),
+                      ),
+                onTap: isEnabled
+                    ? () {
+                        setState(
+                            () => _selectedPaymentCode = pm['code'] as String);
+                        Navigator.pop(ctx);
+                      }
                     : null,
-                onTap: () {
-                  setState(() => _selectedPaymentCode = pm['code'] as String);
-                  Navigator.pop(ctx);
-                },
-              ),
-            ),
+              );
+            }),
           ],
         ),
       ),
@@ -193,6 +244,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     if (!mounted) return;
     if (order != null) {
+      context.read<NotificationProvider>().addNotification(
+            orderId: order.id,
+            title: 'Pesanan #${order.orderNumber} berhasil dibuat!',
+            message:
+                'Menunggu konfirmasi Admin · Metode: ${order.paymentMethod}.',
+          );
       await cartProvider.loadCart();
       if (!mounted) return;
       Navigator.of(context).pushReplacement(

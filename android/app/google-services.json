@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "98492636761",
+    "project_id": "actionverse-b7edf",
+    "storage_bucket": "actionverse-b7edf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:98492636761:android:9f9e8f781d7c8e735f5b48",
+        "android_client_info": {
+          "package_name": "id.actionverse.actionverse_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC5R1DJDiPzbqEQaRfdNvCNnwRrLRqh3yQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

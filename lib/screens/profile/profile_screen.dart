@@ -6,15 +6,20 @@ import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/order_provider.dart';
 import '../../providers/wishlist_provider.dart';
+import '../../widgets/app_page_header.dart';
 import '../../widgets/gradient_button.dart';
+import '../../widgets/state_views.dart';
 import '../auth/login_screen.dart';
 import 'address_screen.dart';
 import 'help_support_screen.dart';
+import 'notifications_screen.dart';
 import 'order_history_screen.dart';
 import 'security_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  final VoidCallback? onBackToHome;
+
+  const ProfileScreen({super.key, this.onBackToHome});
 
   Future<void> _showEditProfileDialog(BuildContext context) async {
     final auth = context.read<AuthProvider>();
@@ -127,6 +132,7 @@ class ProfileScreen extends StatelessWidget {
     context.read<CartProvider>().clear();
     context.read<WishlistProvider>().clear();
     context.read<OrderProvider>().clear();
+    onBackToHome?.call();
   }
 
   @override
@@ -134,6 +140,37 @@ class ProfileScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final isLoggedIn = auth.isLoggedIn;
     final user = auth.user;
+
+    if (!isLoggedIn) {
+      return Container(
+        decoration: const BoxDecoration(gradient: AppTheme.softBgGradient),
+        child: SafeArea(
+          child: Column(
+            children: [
+              AppPageHeader(
+                title: 'Profile',
+                onBack: onBackToHome,
+              ),
+              Expanded(
+                child: EmptyStateView(
+                  icon: Icons.person_outline_rounded,
+                  title: 'Masuk untuk Melihat Profil',
+                  subtitle:
+                      'Login terlebih dahulu untuk mengelola profil, alamat pengiriman, dan riwayat pesanan Anda.',
+                  actionLabel: 'Login Sekarang',
+                  onAction: () async {
+                    final ok = await LoginScreen.requireLogin(context);
+                    if (ok && context.mounted) {
+                      context.read<OrderProvider>().loadAddresses();
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Container(
       decoration: const BoxDecoration(gradient: AppTheme.softBgGradient),
@@ -233,6 +270,18 @@ class ProfileScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const OrderHistoryScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 14),
+              _ProfileMenuCard(
+                icon: Icons.notifications_outlined,
+                title: 'Notifications',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const NotificationsScreen(),
                     ),
                   );
                 },

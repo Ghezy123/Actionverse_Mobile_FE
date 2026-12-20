@@ -59,7 +59,9 @@ class _MainShellState extends State<MainShell> {
           HomeScreen(onNavigateTab: _onTabTap),
           WishlistScreen(onBackToHome: () => setState(() => _currentIndex = 0)),
           CartScreen(onBackToHome: () => setState(() => _currentIndex = 0)),
-          const ProfileScreen(),
+          ProfileScreen(
+            onBackToHome: () => setState(() => _currentIndex = 0),
+          ),
         ],
       ),
       bottomNavigationBar: ActionVerseBottomNav(

@@ -6,13 +6,18 @@ import 'providers/admin_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/catalog_provider.dart';
+import 'providers/notification_provider.dart';
 import 'providers/order_provider.dart';
 import 'providers/wishlist_provider.dart';
 import 'screens/splash/splash_screen.dart';
+import 'services/firebase_messaging_service.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final apiClient = ApiClient();
+  final notificationProvider = NotificationProvider();
+  await notificationProvider.loadNotifications();
+  await FirebaseMessagingService.initialize(notificationProvider);
 
   runApp(
     MultiProvider(
@@ -23,6 +28,7 @@ void main() {
         ChangeNotifierProvider(create: (_) => WishlistProvider(apiClient)),
         ChangeNotifierProvider(create: (_) => CartProvider(apiClient)),
         ChangeNotifierProvider(create: (_) => OrderProvider(apiClient)),
+        ChangeNotifierProvider.value(value: notificationProvider),
       ],
       child: const ActionVerseApp(),
     ),

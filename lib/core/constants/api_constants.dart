@@ -1,14 +1,22 @@
 /// Konfigurasi endpoint REST API ActionVerse sesuai kontrak PRD Bagian 7.
 ///
-/// Back-End developer cukup mengubah nilai default [baseUrl] di bawah ini
-/// atau menjalankan build dengan:
+/// Secara otomatis mengarah ke localhost (Web/Chrome) atau 10.0.2.2 (Android Emulator)
+/// saat pengembangan lokal, dan dapat di-override saat build/run produksi dengan:
 /// `flutter run --dart-define=API_BASE_URL=https://domain-be.up.railway.app/api/v1`
 class ApiConstants {
   ApiConstants._();
 
-  static const String baseUrl = String.fromEnvironment(
+  static const String _envBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://api.actionverse.id/api/v1',
+    defaultValue: 'https://be-action-verse-production.up.railway.app/api/v1',
+  );
+
+  static String get baseUrl => _envBaseUrl;
+
+  static const String googleClientId = String.fromEnvironment(
+    'GOOGLE_CLIENT_ID',
+    defaultValue:
+        '98492636761-umq4015n6ulvgogco4mcceemh14nu9ve.apps.googleusercontent.com',
   );
 
   static const Duration requestTimeout = Duration(seconds: 20);

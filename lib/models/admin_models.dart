@@ -29,12 +29,17 @@ class AdminTopProduct {
 
   factory AdminTopProduct.fromJson(Map<String, dynamic> json) {
     return AdminTopProduct(
-      id: (json['id'] as num?)?.toInt() ?? 0,
+      id: (json['id'] as num?)?.toInt() ??
+          (json['product_id'] as num?)?.toInt() ??
+          0,
       name: json['name']?.toString() ?? '',
       soldCount: (json['soldCount'] as num?)?.toInt() ??
           (json['totalSold'] as num?)?.toInt() ??
+          (json['total_sold'] as num?)?.toInt() ??
           0,
-      revenue: (json['revenue'] as num?)?.toInt() ?? 0,
+      revenue: (json['revenue'] as num?)?.toInt() ??
+          (json['total_revenue'] as num?)?.toInt() ??
+          0,
     );
   }
 }
@@ -115,8 +120,8 @@ class AdminCustomerModel {
       totalOrders: (json['totalOrders'] as num?)?.toInt() ??
           (json['ordersCount'] as num?)?.toInt() ??
           0,
-      createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt'].toString())
+      createdAt: (json['createdAt'] ?? json['created_at']) != null
+          ? DateTime.tryParse((json['createdAt'] ?? json['created_at']).toString())
           : null,
     );
   }

@@ -22,8 +22,8 @@ class WishlistItemModel {
           (json['product_id'] as num?)?.toInt() ??
           product.id,
       product: product,
-      createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt'].toString())
+      createdAt: (json['createdAt'] ?? json['created_at']) != null
+          ? DateTime.tryParse((json['createdAt'] ?? json['created_at']).toString())
           : null,
     );
   }

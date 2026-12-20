@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/catalog_provider.dart';
+import '../../providers/notification_provider.dart';
 import '../../providers/wishlist_provider.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/state_views.dart';
@@ -10,6 +11,7 @@ import '../auth/login_screen.dart';
 import '../catalog/all_categories_screen.dart';
 import '../catalog/product_detail_screen.dart';
 import '../catalog/search_result_screen.dart';
+import '../profile/notifications_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final ValueChanged<int> onNavigateTab;
@@ -58,6 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final catalog = context.watch<CatalogProvider>();
     final wishlist = context.watch<WishlistProvider>();
+    final unreadNotifs = context.watch<NotificationProvider>().unreadCount;
     final isLoggedIn = context.watch<AuthProvider>().isLoggedIn;
 
     final displayCategories = catalog.categories.isNotEmpty
@@ -76,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header: Logo & Search icon
+                // Header: Logo, Notifications & Search icon
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -86,13 +89,61 @@ class _HomeScreenState extends State<HomeScreen> {
                       height: 82,
                       fit: BoxFit.contain,
                     ),
-                    IconButton(
-                      onPressed: () => _openSearch(),
-                      icon: const Icon(
-                        Icons.search_rounded,
-                        size: 32,
-                        color: Color(0xFF9E9E9E),
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            IconButton(
+                              onPressed: () async {
+                                final loggedIn =
+                                    await LoginScreen.requireLogin(context);
+                                if (!loggedIn || !context.mounted) return;
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const NotificationsScreen(),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.notifications_outlined,
+                                size: 28,
+                                color: Color(0xFF9E9E9E),
+                              ),
+                            ),
+                            if (isLoggedIn && unreadNotifs > 0)
+                              Positioned(
+                                right: 8,
+                                top: 8,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 5, vertical: 1),
+                                  decoration: const BoxDecoration(
+                                    color: AppTheme.pinkAccent,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text(
+                                    unreadNotifs > 9 ? '9+' : '$unreadNotifs',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        IconButton(
+                          onPressed: () => _openSearch(),
+                          icon: const Icon(
+                            Icons.search_rounded,
+                            size: 32,
+                            color: Color(0xFF9E9E9E),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
