@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/catalog_provider.dart';
 import '../../providers/wishlist_provider.dart';
 import '../../widgets/app_page_header.dart';
+import '../../widgets/app_search_bar.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/state_views.dart';
 import '../auth/login_screen.dart';
@@ -219,49 +220,18 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                 title: widget.initialCategoryName ?? 'Search Result',
               ),
 
-              // Search Bar matching Figma
+              // Search Bar consistent across app
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.12),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: TextField(
-                    controller: _searchCtrl,
-                    onChanged: _onSearchChanged,
-                    onSubmitted: (v) => catalog.searchProducts(search: v),
-                    decoration: InputDecoration(
-                      hintText: 'Cari action figure...',
-                      hintStyle: TextStyle(
-                        color: Colors.black.withValues(alpha: 0.35),
-                        fontSize: 15.5,
-                      ),
-                      prefixIcon: const Icon(
-                        Icons.search_rounded,
-                        color: AppTheme.mutedText,
-                      ),
-                      suffixIcon: _searchCtrl.text.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.close, size: 18),
-                              onPressed: () {
-                                _searchCtrl.clear();
-                                catalog.searchProducts(search: '');
-                              },
-                            )
-                          : null,
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 11),
-                    ),
-                  ),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                child: AppSearchBar(
+                  controller: _searchCtrl,
+                  hintText: 'Cari action figure...',
+                  onChanged: _onSearchChanged,
+                  onSubmitted: (v) => catalog.searchProducts(search: v),
+                  onClear: () {
+                    _searchCtrl.clear();
+                    catalog.searchProducts(search: '');
+                  },
                 ),
               ),
               const SizedBox(height: 14),

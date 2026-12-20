@@ -75,20 +75,27 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     return Container(
       decoration: const BoxDecoration(gradient: AppTheme.softBgGradient),
       child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              decoration: AppTheme.stickyHeaderDecoration,
+              child: const Text(
                 'Admin Settings',
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: 22,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.darkText,
                 ),
               ),
-              const SizedBox(height: 16),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
@@ -160,6 +167,9 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
               ),
             ],
           ),
+        ),
+            ),
+          ],
         ),
       ),
     );

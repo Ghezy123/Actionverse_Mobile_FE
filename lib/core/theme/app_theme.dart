@@ -45,6 +45,23 @@ class AppTheme {
         ),
       ];
 
+  static BoxDecoration get stickyHeaderDecoration => BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          bottom: BorderSide(
+            color: pinkBorder.withValues(alpha: 0.25),
+            width: 1,
+          ),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      );
+
   static BoxDecoration borderedCardDecoration({
     bool isSelected = true,
     double radius = 20,

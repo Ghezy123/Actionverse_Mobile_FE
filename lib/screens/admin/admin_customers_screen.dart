@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/admin_provider.dart';
+import '../../widgets/app_search_bar.dart';
 import '../../widgets/state_views.dart';
 
 class AdminCustomersScreen extends StatefulWidget {
@@ -30,33 +31,30 @@ class _AdminCustomersScreenState extends State<AdminCustomersScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 14, 20, 8),
-              child: Text(
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              decoration: AppTheme.stickyHeaderDecoration,
+              child: const Text(
                 'Customers',
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: 22,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.darkText,
                 ),
               ),
             ),
+            const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: TextField(
+              child: AppSearchBar(
                 controller: _searchCtrl,
+                hintText: 'Cari nama atau email pelanggan...',
                 onSubmitted: (v) => admin.loadCustomers(search: v),
-                decoration: InputDecoration(
-                  hintText: 'Cari nama atau email pelanggan...',
-                  filled: true,
-                  fillColor: Colors.white,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                ),
+                onClear: () {
+                  _searchCtrl.clear();
+                  admin.loadCustomers(search: '');
+                },
               ),
             ),
             const SizedBox(height: 12),

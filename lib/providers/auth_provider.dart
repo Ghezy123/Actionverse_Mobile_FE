@@ -7,12 +7,14 @@ import '../services/auth_service.dart';
 
 class AuthProvider extends ChangeNotifier {
   static const String _tokenKey = 'actionverse_jwt_token';
+  static const String _isGoogleKey = 'actionverse_is_google_login';
 
   final ApiClient _apiClient;
   final AuthService _authService;
   final ActionGuard _guard = ActionGuard();
 
   UserModel? _user;
+  bool _isGoogleSignIn = false;
   bool _isRestoring = true;
   bool _isSubmitting = false;
   String? _errorMessage;
@@ -22,6 +24,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   UserModel? get user => _user;
+  bool get isGoogleSignIn => _isGoogleSignIn;
   bool get isLoggedIn => _user != null && _apiClient.token != null;
   bool get isAdmin => (_user?.role ?? '').toUpperCase() == 'ADMIN';
   bool get isRestoring => _isRestoring;
@@ -41,6 +44,7 @@ class AuthProvider extends ChangeNotifier {
       final savedToken = prefs.getString(_tokenKey);
       if (savedToken != null && savedToken.isNotEmpty) {
         _apiClient.setToken(savedToken);
+        _isGoogleSignIn = prefs.getBool(_isGoogleKey) ?? false;
         _user = await _authService.getMe();
       }
     } catch (_) {
@@ -61,7 +65,7 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       try {
         final res = await _authService.login(email: email, password: password);
-        await _persistSession(res.token, res.user);
+        await _persistSession(res.token, res.user, isGoogle: false);
         return true;
       } catch (e) {
         _errorMessage = e.toString();
@@ -81,7 +85,7 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       try {
         final res = await _authService.loginWithGoogle(idToken: idToken);
-        await _persistSession(res.token, res.user);
+        await _persistSession(res.token, res.user, isGoogle: true);
         return true;
       } catch (e) {
         _errorMessage = e.toString();
@@ -109,7 +113,7 @@ class AuthProvider extends ChangeNotifier {
           email: email,
           password: password,
         );
-        await _persistSession(res.token, res.user);
+        await _persistSession(res.token, res.user, isGoogle: false);
         return true;
       } catch (e) {
         _errorMessage = e.toString();
@@ -182,17 +186,25 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _persistSession(String token, UserModel user) async {
+  Future<void> _persistSession(
+    String token,
+    UserModel user, {
+    bool isGoogle = false,
+  }) async {
     _apiClient.setToken(token);
     _user = user;
+    _isGoogleSignIn = isGoogle;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tokenKey, token);
+    await prefs.setBool(_isGoogleKey, isGoogle);
   }
 
   Future<void> _clearSession() async {
     _apiClient.setToken(null);
     _user = null;
+    _isGoogleSignIn = false;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
+    await prefs.remove(_isGoogleKey);
   }
 }

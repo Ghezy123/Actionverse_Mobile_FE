@@ -6,6 +6,7 @@ import '../../core/utils/validators.dart';
 import '../../models/product_model.dart';
 import '../../providers/admin_provider.dart';
 import '../../providers/catalog_provider.dart';
+import '../../widgets/app_search_bar.dart';
 import '../../widgets/gradient_button.dart';
 import '../../widgets/product_thumbnail.dart';
 import '../../widgets/state_views.dart';
@@ -265,15 +266,16 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
       child: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              decoration: AppTheme.stickyHeaderDecoration,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
                     'Stocks',
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: 22,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.darkText,
                     ),
@@ -281,7 +283,7 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
                   GradientButton(
                     label: '+ Tambah',
                     width: 105,
-                    height: 38,
+                    height: 36,
                     fontSize: 13.5,
                     borderRadius: 18,
                     onPressed: () => _openProductForm(),
@@ -289,24 +291,19 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 12),
 
-            // Search bar
+            // Search bar with thin border
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: TextField(
+              child: AppSearchBar(
                 controller: _searchCtrl,
+                hintText: 'Cari nama / SKU produk...',
                 onSubmitted: (v) => admin.loadProducts(search: v),
-                decoration: InputDecoration(
-                  hintText: 'Cari nama / SKU produk...',
-                  filled: true,
-                  fillColor: Colors.white,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                ),
+                onClear: () {
+                  _searchCtrl.clear();
+                  admin.loadProducts(search: '');
+                },
               ),
             ),
             const SizedBox(height: 10),

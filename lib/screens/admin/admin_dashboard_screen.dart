@@ -16,47 +16,53 @@ class AdminDashboardScreen extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(gradient: AppTheme.softBgGradient),
       child: SafeArea(
-        child: RefreshIndicator(
-          color: const Color(0xFFE11D74),
-          onRefresh: () => admin.loadDashboard(),
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Admin Dashboard',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.darkText,
-                          ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              decoration: AppTheme.stickyHeaderDecoration,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Admin Dashboard',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.darkText,
                         ),
-                        Text(
-                          'ActionVerse Store Overview',
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            color: AppTheme.mutedText,
-                          ),
+                      ),
+                      Text(
+                        'ActionVerse Store Overview',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.mutedText,
                         ),
-                      ],
-                    ),
-                    Image.asset(
-                      'assets/images/logo.png',
-                      width: 54,
-                      height: 54,
-                      fit: BoxFit.contain,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
+                      ),
+                    ],
+                  ),
+                  Image.asset(
+                    'assets/images/logo.png',
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.contain,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                color: const Color(0xFFE11D74),
+                onRefresh: () => admin.loadDashboard(),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
 
                 if (admin.isLoading)
                   const SizedBox(
@@ -249,6 +255,9 @@ class AdminDashboardScreen extends StatelessWidget {
               ],
             ),
           ),
+        ),
+            ),
+          ],
         ),
       ),
     );

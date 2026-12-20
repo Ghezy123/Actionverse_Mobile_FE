@@ -58,7 +58,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isSubmitting = context.watch<AuthProvider>().isSubmitting;
+    final auth = context.watch<AuthProvider>();
+    final isSubmitting = auth.isSubmitting;
+    final isGoogleUser = auth.isLoggedIn && auth.isGoogleSignIn;
 
     return Scaffold(
       body: Container(
@@ -72,12 +74,50 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   padding: const EdgeInsets.all(22),
                   child: Container(
                     padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: AppTheme.softShadow,
-                    ),
-                    child: Form(
+                    decoration: AppTheme.borderedCardDecoration(isSelected: false),
+                    child: isGoogleUser
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.categoryCircleBg,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: const Icon(
+                                      Icons.verified_user_outlined,
+                                      color: AppTheme.pinkAccent,
+                                      size: 26,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  const Expanded(
+                                    child: Text(
+                                      'Masuk dengan Google',
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppTheme.darkText,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                'Akun Anda (${auth.user?.email ?? '-'}) terhubung melalui Google Sign-In. Kata sandi dan keamanan login dikelola langsung oleh akun Google Anda, sehingga tidak perlu mengganti kata sandi di aplikasi ini.',
+                                style: const TextStyle(
+                                  fontSize: 14.5,
+                                  color: AppTheme.mutedText,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Form(
                       key: _formKey,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

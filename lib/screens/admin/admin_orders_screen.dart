@@ -4,6 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/order_model.dart';
 import '../../providers/admin_provider.dart';
+import '../../widgets/app_search_bar.dart';
 import '../../widgets/gradient_button.dart';
 import '../../widgets/state_views.dart';
 
@@ -126,33 +127,30 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 14, 20, 8),
-              child: Text(
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              decoration: AppTheme.stickyHeaderDecoration,
+              child: const Text(
                 'Orders',
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: 22,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.darkText,
                 ),
               ),
             ),
+            const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: TextField(
+              child: AppSearchBar(
                 controller: _searchCtrl,
+                hintText: 'Cari kode order...',
                 onSubmitted: (v) => admin.loadOrders(search: v),
-                decoration: InputDecoration(
-                  hintText: 'Cari kode order...',
-                  filled: true,
-                  fillColor: Colors.white,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                ),
+                onClear: () {
+                  _searchCtrl.clear();
+                  admin.loadOrders(search: '');
+                },
               ),
             ),
             const SizedBox(height: 12),
