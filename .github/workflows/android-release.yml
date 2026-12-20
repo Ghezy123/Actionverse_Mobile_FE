@@ -46,11 +46,18 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/actionverse-release.jks
+            CLEAN_STORE_PASS=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n' | xargs)
+            CLEAN_KEY_PASS=$(printf '%s' "$KEY_PASSWORD" | tr -d '\r\n' | xargs)
+            CLEAN_KEY_ALIAS=$(printf '%s' "$KEY_ALIAS" | tr -d '\r\n' | xargs)
+            if [ -z "$CLEAN_STORE_PASS" ] || [ -z "$CLEAN_KEY_PASS" ] || [ -z "$CLEAN_KEY_ALIAS" ]; then
+              echo "❌ Secret KEYSTORE_PASSWORD, KEY_ALIAS, atau KEY_PASSWORD belum diisi di GitHub Secrets!"
+              exit 1
+            fi
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/actionverse-release.jks
             cat <<EOF > android/key.properties
-          storePassword=${KEYSTORE_PASSWORD}
-          keyPassword=${KEY_PASSWORD}
-          keyAlias=${KEY_ALIAS}
+          storePassword=${CLEAN_STORE_PASS}
+          keyPassword=${CLEAN_KEY_PASS}
+          keyAlias=${CLEAN_KEY_ALIAS}
           storeFile=actionverse-release.jks
           EOF
             echo "✅ Release keystore berhasil dimuat."

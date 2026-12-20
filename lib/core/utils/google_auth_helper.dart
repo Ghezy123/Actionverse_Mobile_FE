@@ -34,6 +34,18 @@ class GoogleAuthHelper {
   }) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
+      if (ApiConstants.googleClientId.trim().isEmpty) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Konfigurasi GOOGLE_CLIENT_ID kosong pada build ini. Periksa GitHub Secrets.',
+            ),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+        return;
+      }
+
       await _ensureInitialized();
 
       if (!GoogleSignIn.instance.supportsAuthenticate()) {
@@ -47,7 +59,9 @@ class GoogleAuthHelper {
         return;
       }
 
-      final account = await GoogleSignIn.instance.authenticate();
+      final account = await GoogleSignIn.instance.authenticate(
+        scopeHint: const ['email', 'profile'],
+      );
       final idToken = account.authentication.idToken;
 
       if (idToken == null || idToken.isEmpty) {
@@ -55,7 +69,7 @@ class GoogleAuthHelper {
         messenger.showSnackBar(
           const SnackBar(
             content: Text(
-              'Gagal memverifikasi akun Google. Silakan coba lagi atau masuk dengan Email & Password.',
+              'Token Google (idToken) kosong. Pastikan Web Client ID & SHA-1 Android sudah cocok.',
             ),
             backgroundColor: Colors.redAccent,
           ),
@@ -93,11 +107,23 @@ class GoogleAuthHelper {
         );
       }
     } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) return;
+      final desc = (e.description ?? '').trim();
+      final lowerDesc = desc.toLowerCase();
+      final isPureUserCancel =
+          e.code == GoogleSignInExceptionCode.canceled &&
+          (desc.isEmpty ||
+              lowerDesc.contains('cancelled by the user') ||
+              lowerDesc.contains('canceled by the user') ||
+              lowerDesc.contains('user canceled') ||
+              lowerDesc.contains('user cancelled'));
+      if (isPureUserCancel) return;
       if (!context.mounted) return;
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Google Sign-In gagal: ${e.description ?? e.code.name}'),
+          duration: const Duration(seconds: 6),
+          content: Text(
+            'Google Sign-In gagal (${e.code.name}): ${desc.isNotEmpty ? desc : "Periksa SHA-1 keystore & Google OAuth"}',
+          ),
           backgroundColor: Colors.redAccent,
         ),
       );
@@ -105,6 +131,7 @@ class GoogleAuthHelper {
       if (!context.mounted) return;
       messenger.showSnackBar(
         SnackBar(
+          duration: const Duration(seconds: 6),
           content: Text('Gagal memproses Google Sign-In: $e'),
           backgroundColor: Colors.redAccent,
         ),
