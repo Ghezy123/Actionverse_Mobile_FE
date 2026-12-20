@@ -21,6 +21,7 @@ class AppSearchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 46,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
@@ -42,6 +43,7 @@ class AppSearchBar extends StatelessWidget {
         onSubmitted: onSubmitted,
         style: const TextStyle(fontSize: 15, color: AppTheme.darkText),
         decoration: InputDecoration(
+          filled: false,
           hintText: hintText,
           hintStyle: TextStyle(
             color: Colors.black.withValues(alpha: 0.38),

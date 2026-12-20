@@ -63,13 +63,13 @@ class _FigmaTextFieldState extends State<FigmaTextField> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: AppTheme.inputBg,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: borderColor,
-                  width: (hasError || _isFocused) ? 1.4 : 0,
-                ),
+                border: (hasError || _isFocused)
+                    ? Border.all(color: borderColor, width: 1.4)
+                    : null,
                 boxShadow: AppTheme.softShadow,
               ),
               child: TextField(
@@ -83,6 +83,7 @@ class _FigmaTextFieldState extends State<FigmaTextField> {
                 },
                 style: const TextStyle(fontSize: 16, color: AppTheme.darkText),
                 decoration: InputDecoration(
+                  filled: false,
                   hintText: widget.hint,
                   hintStyle: TextStyle(
                     color: Colors.black.withValues(alpha: 0.42),
