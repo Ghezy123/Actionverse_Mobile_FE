@@ -175,19 +175,42 @@ class ProfileScreen extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(gradient: AppTheme.softBgGradient),
       child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 16, 22, 28),
-          child: Column(
-            children: [
-              const Text(
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border(
+                  bottom: BorderSide(
+                    color: AppTheme.pinkBorder.withValues(alpha: 0.25),
+                    width: 1,
+                  ),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: const Text(
                 'Profile',
+                textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
                   color: AppTheme.darkText,
                 ),
               ),
-              const SizedBox(height: 22),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(22, 20, 22, 28),
+                child: Column(
+                  children: [
 
               // User header matching Figma
               Row(
@@ -321,6 +344,9 @@ class ProfileScreen extends StatelessWidget {
               ),
             ],
           ),
+        ),
+            ),
+          ],
         ),
       ),
     );

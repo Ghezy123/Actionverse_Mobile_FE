@@ -7,6 +7,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/catalog_provider.dart';
 import '../../providers/wishlist_provider.dart';
+import '../../widgets/app_page_header.dart';
 import '../../widgets/gradient_button.dart';
 import '../../widgets/product_thumbnail.dart';
 import '../../widgets/state_views.dart';
@@ -126,31 +127,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           child: Column(
             children: [
               // Top bar: Back + Wishlist Heart (PRD 2.1 #4)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 12, 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        color: AppTheme.pinkAccent,
-                      ),
-                    ),
-                    if (product != null)
-                      IconButton(
+              AppPageHeader(
+                title: 'Product Detail',
+                trailing: product != null
+                    ? IconButton(
                         onPressed: _toggleWishlist,
                         icon: Icon(
                           isWishlisted
                               ? Icons.favorite_rounded
                               : Icons.favorite_border_rounded,
                           color: AppTheme.pinkText,
-                          size: 28,
+                          size: 26,
                         ),
-                      ),
-                  ],
-                ),
+                      )
+                    : null,
               ),
 
               Expanded(

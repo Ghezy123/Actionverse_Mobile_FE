@@ -70,84 +70,105 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       decoration: const BoxDecoration(gradient: AppTheme.softBgGradient),
       child: SafeArea(
-        child: RefreshIndicator(
-          color: AppTheme.pinkAccent,
-          onRefresh: () => catalog.loadHomeData(),
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header: Logo, Notifications & Search icon
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Image.asset(
-                      'assets/images/logo.png',
-                      width: 82,
-                      height: 82,
-                      fit: BoxFit.contain,
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            IconButton(
-                              onPressed: () async {
-                                final loggedIn =
-                                    await LoginScreen.requireLogin(context);
-                                if (!loggedIn || !context.mounted) return;
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => const NotificationsScreen(),
-                                  ),
-                                );
-                              },
-                              icon: const Icon(
-                                Icons.notifications_outlined,
-                                size: 28,
-                                color: Color(0xFF9E9E9E),
-                              ),
+        child: Column(
+          children: [
+            // Sticky Header terpisah dari body
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border(
+                  bottom: BorderSide(
+                    color: AppTheme.pinkBorder.withValues(alpha: 0.25),
+                    width: 1,
+                  ),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Image.asset(
+                    'assets/images/logo.png',
+                    width: 58,
+                    height: 58,
+                    fit: BoxFit.contain,
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          IconButton(
+                            onPressed: () async {
+                              final loggedIn =
+                                  await LoginScreen.requireLogin(context);
+                              if (!loggedIn || !context.mounted) return;
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const NotificationsScreen(),
+                                ),
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.notifications_outlined,
+                              size: 27,
+                              color: AppTheme.pinkAccent,
                             ),
-                            if (isLoggedIn && unreadNotifs > 0)
-                              Positioned(
-                                right: 8,
-                                top: 8,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 5, vertical: 1),
-                                  decoration: const BoxDecoration(
-                                    color: AppTheme.pinkAccent,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Text(
-                                    unreadNotifs > 9 ? '9+' : '$unreadNotifs',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                          ),
+                          if (isLoggedIn && unreadNotifs > 0)
+                            Positioned(
+                              right: 8,
+                              top: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 5, vertical: 1),
+                                decoration: const BoxDecoration(
+                                  color: AppTheme.pinkAccent,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Text(
+                                  unreadNotifs > 9 ? '9+' : '$unreadNotifs',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
-                          ],
+                            ),
+                        ],
+                      ),
+                      IconButton(
+                        onPressed: () => _openSearch(),
+                        icon: const Icon(
+                          Icons.search_rounded,
+                          size: 30,
+                          color: AppTheme.pinkAccent,
                         ),
-                        IconButton(
-                          onPressed: () => _openSearch(),
-                          icon: const Icon(
-                            Icons.search_rounded,
-                            size: 32,
-                            color: Color(0xFF9E9E9E),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                color: AppTheme.pinkAccent,
+                onRefresh: () => catalog.loadHomeData(),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
 
                 // Promo Banner matching Figma (#EFC9D2 + #E6808D bottom pill)
                 GestureDetector(
@@ -390,6 +411,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
+        ),
+            ),
+          ],
         ),
       ),
     );
