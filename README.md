@@ -1,180 +1,158 @@
-# ActionVerse Mobile (Flutter)
+# ActionVerse Mobile
 
-Aplikasi mobile **ActionVerse** — platform katalog digital & *e-commerce* action figure hasil 3D printing berbasis **Flutter**, dirancang untuk memenuhi **100% fitur wajib & MVP (P0 & P1)** pada Capstone Project Metro Institute Season 2.
-
----
-
-## 1. Status & Fitur Utama
-
-### A. Modul Pelanggan (`CUSTOMER` & *Guest Mode*)
-- **Splash & Guest Mode:** Aplikasi langsung membuka halaman **Home** tanpa memaksa login di awal. Pengunjung dapat menjelajahi beranda, kategori, pencarian, filter, sort, dan detail produk secara publik.
-- **Auth Trigger (Login & Register):** Login/Register otomatis diminta saat pengguna menekan `Add to Cart`, ikon `Wishlist`, atau melakukan aksi akun/transaksi (`Simpan Alamat`, `Ganti Sandi`, dll.). Mendukung autentikasi Email/Password serta tombol **Google Sign-In** (siap disambungkan ke `POST /api/v1/auth/google`).
-- **Home & Katalog Produk:** Banner promo, 4 kategori utama (`Mecha`, `Anime`, `Heroes`, `Kaiju`), halaman *All Categories*, daftar *Featured Products*, *Search* (debounce 400ms), *Filter* (kategori & *In Stock*), *Sort* (terbaru, termurah, termahal), dan *Pagination* (*infinite scroll*).
-- **Detail Produk:** Galeri gambar, deskripsi, stok per varian, pemilihan varian (`Standard` / `Deluxe`), tombol *Wishlist*, dan `Add to Cart`.
-- **Wishlist & Shopping Cart:** Tab filter *Wishlist* (`All Items` / `In Stock`), pengubahan kuantitas cart (`-` / `+`) dengan validasi batas stok, hapus item, dan *Order Summary* otomatis (`Subtotal + Ongkir Rp 25.000 = Total`).
-- **Simulasi Checkout & Konfirmasi:** Pemilihan alamat pengiriman, pemilihan metode pembayaran simulasi (`QRIS`, `BANK_TRANSFER`, `E_WALLET`), pembuatan order (`Place Order`), dan halaman *Payment Successful!* beserta nomor order.
-- **Profil & Akun:** Edit profil, CRUD *Alamat Pengiriman* (dengan penanda `isDefault`), *Order History* (rincian item & pembatalan pesanan status `PENDING`), *Keamanan* (ganti kata sandi), dan *Help & Support* (FAQ).
-
-### B. Modul Admin Mobile (`ADMIN`)
-Akun dengan `role: "ADMIN"` otomatis diarahkan ke **Admin Shell** (`lib/screens/admin/admin_shell.dart`):
-- **Dashboard:** Ringkasan `Total Revenue`, `Orders Completed`, `Total Customers`, `Total Products`, grafik *Revenue Trend*, dan *Top Products*.
-- **Stocks:** Filter stok (`All Stock`, `Highest`, `Lowest`, `Out of Stock`), pencarian nama/SKU, serta form Tambah, Edit, dan Hapus produk.
-- **Orders:** Daftar pesanan masuk, pencarian kode order, detail alamat/pembayaran, dan update status (`PENDING` → `PROCESSING` → `SHIPPED` → `DELIVERED` / `CANCELLED`).
-- **Customers:** Daftar pelanggan terdaftar beserta jumlah order.
-- **Settings:** Ubah nama admin, ganti kata sandi, dan Logout.
+**ActionVerse** adalah aplikasi mobile katalog digital dan *e-commerce* *action figure* hasil **3D printing** yang dibangun dengan **Flutter**. Aplikasi ini dirancang untuk kolektor dan penggemar figur (*Mecha, Anime, Heroes, Kaiju*) agar dapat menjelajahi katalog, menyimpan favorit, melakukan simulasi transaksi, memantau status pesanan, serta memungkinkan pengelola toko (**Admin**) mengatur produk, stok, pesanan, dan pelanggan langsung dari perangkat mobile.
 
 ---
 
-## 2. Tech Stack & Struktur Folder
+## Fitur Utama
 
-- **Framework:** Flutter (Material 3) & Dart (`^3.13.3`)
-- **State Management:** `provider`
-- **Networking:** `http` (terpusat di `ApiClient` dengan timeout 20 detik)
-- **Local Session:** `shared_preferences` (penyimpanan token JWT)
-- **Formatting:** `intl` (format mata uang Rupiah `Rp` & tanggal)
+### 1. Akses Tamu (*Guest Mode*) & Autentikasi
+- **Splash Screen:** Memulihkan sesi login secara otomatis di latar belakang, lalu langsung mengarahkan pengguna ke halaman **Home** (*Guest Mode*) atau **Admin Panel** (khusus akun ber-role `ADMIN`).
+- **Jelajah Tanpa Login:** Pengunjung dapat membuka tab `Home`, `Wishlist`, `Cart`, dan `Profile` serta menjelajahi seluruh katalog, kategori, pencarian, filter, pengurutan, dan detail produk tanpa harus login terlebih dahulu.
+- **Auth Trigger:** Login/Register otomatis diminta saat pengguna menekan `Add to Cart`, ikon `Wishlist`, atau melakukan aksi transaksi dan pengelolaan akun.
+- **Metode Login & Registrasi:**
+  - Email & Password (dengan validasi format email, kata sandi minimal 8 karakter, dan konfirmasi kecocokan kata sandi).
+  - **Google Sign-In** (menggunakan `google_sign_in`).
+
+### 2. Katalog & Detail Produk
+- **Beranda (Home):** Sticky header dengan logo, ikon notifikasi (beserta badge jumlah belum dibaca), ikon pencarian, banner promo, 4 kategori utama (`Mecha`, `Anime`, `Heroes`, `Kaiju`), serta daftar *Featured Products*.
+- **Semua Kategori (*All Categories*):** Grid seluruh kategori produk yang tersedia.
+- **Pencarian, Filter & Pengurutan (*Search Result*):**
+  - Pencarian produk dengan *debounce* 400ms agar tidak membebani jaringan.
+  - Filter berdasarkan kategori dan ketersediaan stok (*In Stock*).
+  - Pengurutan berdasarkan **Terbaru**, **Harga Terendah**, dan **Harga Tertinggi**.
+  - *Infinite scroll pagination* saat menggulir ke bawah.
+- **Detail Produk:** Galeri gambar, nama & deskripsi figur, harga sesuai varian terpilih, indikator sisa stok, rating produk, pilihan varian edisi (`Standard` / `Deluxe`), tombol favorit (*Wishlist*), dan `Add to Cart`.
+
+### 3. Wishlist, Keranjang & Simulasi Checkout
+- **Wishlist:** Filter `All Items` dan `In Stock`, serta tombol hapus item dari daftar favorit.
+- **Keranjang Belanja (*Shopping Cart*):**
+  - Pengubahan kuantitas (`-` / `+`) yang dibatasi otomatis sesuai stok tersedia.
+  - Hapus item dari keranjang.
+  - Ringkasan biaya otomatis (`Subtotal + Ongkos Kirim flat Rp 25.000 = Total`).
+  - Tombol `Checkout` otomatis dinonaktifkan jika keranjang kosong atau terdapat item yang melebihi stok.
+- **Checkout & Konfirmasi Pembayaran:**
+  - Memilih atau mengelola alamat pengiriman.
+  - Pilihan metode pembayaran simulasi (`QRIS`, `Transfer Bank`, `E-Wallet`).
+  - Halaman **Payment Successful!** beserta nomor pesanan unik, ringkasan total, tombol lihat detail pesanan, dan tombol lanjut belanja.
+
+### 4. Profil, Pesanan, Keamanan & Notifikasi
+- **Profil:** Menampilkan nama & email pengguna, serta form **Edit Profil** (nama & nomor telepon).
+- **Alamat Pengiriman:** Tambah, edit, hapus, dan atur alamat utama (*default*) dengan validasi nomor telepon dan kode pos 5 digit.
+- **Riwayat Pesanan (*Order History*):**
+  - Daftar transaksi lengkap dengan badge status (`PENDING`, `PROCESSING`, `SHIPPED`, `DELIVERED`, `CANCELLED`).
+  - Modal detail pesanan (daftar item, alamat pengiriman, metode pembayaran, total).
+  - Pembatalan pesanan oleh pelanggan selama status masih `PENDING`.
+- **Keamanan Akun:**
+  - Untuk akun **Email & Password**: form ganti kata sandi (verifikasi kata sandi lama & baru).
+  - Untuk akun **Google Sign-In**: menampilkan informasi bahwa kata sandi dan keamanan dikelola langsung oleh akun Google pengguna.
+- **Notifikasi (*In-App* & *Push Notification*):**
+  - Terintegrasi dengan **Firebase Cloud Messaging (FCM)** untuk menerima notifikasi di *foreground* maupun *background*.
+  - Notifikasi otomatis tercatat di aplikasi saat pertama kali dibuka (*welcome notification*) dan setelah checkout berhasil.
+  - Filter `All` / `Unread` serta tombol `Mark all read`.
+- **Help & Support:** Daftar pertanyaan umum (FAQ) interaktif dan informasi kontak dukungan.
+
+### 5. Panel Admin Mobile (`ADMIN`)
+Akun ber-role `ADMIN` secara otomatis diarahkan ke **Admin Shell** dengan 5 menu navigasi:
+- **Dashboard:** Kartu metrik (`Total Revenue`, `Orders Completed`, `Total Customers`, `Total Products`), grafik batang sederhana *Revenue Trend*, dan daftar *Top Products*.
+- **Stocks:** Pencarian nama/SKU, filter stok (`All Stock`, `Highest`, `Lowest`, `Out of Stock`), serta form tambah, edit, dan hapus produk.
+- **Orders:** Daftar pesanan masuk, pencarian kode order, detail alamat/pembayaran, serta pembaruan status pesanan.
+- **Customers:** Daftar pelanggan terdaftar beserta jumlah pesanannya dan kolom pencarian.
+- **Settings:** Ubah nama admin, ganti kata sandi, dan *Logout*.
+
+---
+
+## Standar UI, Validasi & Keamanan
+
+- **Konsistensi Desain:**
+  - Palet warna gradasi putih–pink lembut (`#FFFFFF → #F9DCE4`) dengan aksen tombol gradasi (`#E08291 → #CA82A4 → #A881BC`).
+  - Seluruh layar menggunakan *sticky header* putih terpisah dari konten (`AppTheme.stickyHeaderDecoration` & `AppPageHeader`), *search bar* berbingkai tipis (`AppSearchBar`), serta *input decoration theme* global.
+  - Pesan error validasi ditampilkan rapi **di luar & di bawah kotak input** (`FigmaTextField`), bukan di dalam kotak.
+  - Notifikasi *SnackBar* dibedakan berdasarkan konteks melalui `AppSnackBar`: **Hijau** (berhasil), **Merah** (gagal/error), dan **Abu gelap** (info).
+  - Proteksi anti-overflow (`FittedBox`) pada tombol dan banner agar aman di berbagai ukuran layar.
+- **Kondisi Non-Ideal:** Seluruh layar data memiliki tampilan **Loading**, **Empty State**, dan **Error State + Coba Lagi**.
+- **Anti Spam-Click & Validasi:**
+  - `ActionGuard` mengunci aksi yang sedang berjalan (*in-flight*) dan menonaktifkan tombol selama proses berlangsung agar tidak terjadi pengiriman/transaksi ganda.
+  - Validasi input menyeluruh pada `Validators` (email, password, telepon, kode pos, dan field wajib).
+  - *Auto-cleanup* sesi otomatis apabila token autentikasi sudah kedaluwarsa (`401`).
+
+---
+
+## Tech Stack
+
+| Komponen | Teknologi |
+| :--- | :--- |
+| **Framework & Bahasa** | Flutter (Material 3) & Dart (`^3.13.3`) |
+| **State Management** | `provider` |
+| **Networking** | `http` |
+| **Penyimpanan Sesi Lokal** | `shared_preferences` |
+| **Autentikasi & Notifikasi** | `google_sign_in`, `firebase_core`, `firebase_messaging` |
+| **Format Mata Uang & Tanggal** | `intl` (Rupiah / `IDR`) |
+| **CI/CD Build** | GitHub Actions (`android-release.yml`) |
+
+---
+
+## Struktur Proyek
 
 ```text
 lib/
-├── main.dart                         # Entry point & MultiProvider setup
+├── main.dart                     # Inisialisasi aplikasi, Firebase & MultiProvider
 ├── core/
-│   ├── constants/api_constants.dart  # Base URL & seluruh endpoint REST API
-│   ├── network/
-│   │   ├── api_client.dart           # HTTP wrapper, JWT header, Idempotency-Key, 401 handler
-│   │   └── api_exception.dart        # Model error & PaginationMeta
-│   ├── theme/app_theme.dart          # Palet warna, gradasi, shadow, tema Figma ActionVerse
-│   └── utils/
-│       ├── action_guard.dart         # Anti spam-click / double-submit & generator Idempotency-Key
-│       ├── formatters.dart           # Formatter Rupiah (IDR) & tanggal
-│       └── validators.dart           # Validasi email, password (min 8), telepon, kode pos
-├── models/                           # Data model & JSON parser (User, Product, Cart, Order, Admin, dll.)
-├── services/                         # Pemanggil endpoint API per domain
-├── providers/                        # State management & business logic client
-├── widgets/                          # Komponen UI reusable (BottomNav, ProductCard, AppPageHeader, dll.)
-└── screens/                          # Seluruh halaman UI (Splash, Auth, Home, Catalog, Cart, Checkout, Profile, Admin)
+│   ├── constants/                # Konstanta konfigurasi & daftar endpoint
+│   ├── network/                  # HTTP client terpusat & model exception/pagination
+│   ├── theme/                    # Palet warna, gradasi, shadow, header & input theme
+│   └── utils/                    # ActionGuard, AppSnackBar, Formatters, Validators, GoogleAuthHelper
+├── models/                       # Data model (User, Category, Product, Cart, Wishlist, Address, Order, Admin)
+├── services/                     # Service komunikasi data & Firebase Messaging
+├── providers/                    # State management (Auth, Catalog, Wishlist, Cart, Order, Notification, Admin)
+├── widgets/                      # Komponen UI reusable (BottomNav, Header, SearchBar, ProductCard, TextField, Button, StateViews)
+└── screens/
+    ├── splash/                   # Splash screen & pemulihan sesi
+    ├── auth/                     # Login & Register
+    ├── home/                     # Beranda pelanggan
+    ├── catalog/                  # All Categories, Search Result (Filter/Sort), Product Detail
+    ├── wishlist/                 # Daftar favorit
+    ├── cart/                     # Keranjang belanja
+    ├── checkout/                 # Checkout & Payment Confirmation
+    ├── profile/                  # Profil, Alamat, Order History, Notifikasi, Keamanan, FAQ
+    └── admin/                    # Dashboard, Stocks, Orders, Customers, Settings
 ```
 
 ---
 
-## 3. Cara Menjalankan & Build Aplikasi
+## Cara Menjalankan Aplikasi
 
 ### Prasyarat
-- Flutter SDK terpasang (`flutter doctor` bersih)
-- Untuk testing Web: Google Chrome
-- Untuk testing Mobile / Demo Day: Android Emulator atau HP Android (USB Debugging + `scrcpy`)
+- Flutter SDK terpasang (`flutter doctor` tanpa kendala)
+- Google Chrome (untuk uji coba cepat tampilan Web) atau perangkat Android / Emulator
 
-### Jalankan di Chrome (Preview UI / Development)
+### Instalasi Dependency
 ```powershell
 flutter pub get
+```
+
+### Menjalankan di Chrome (Preview UI)
+```powershell
 flutter run -d chrome
 ```
-> **Tips:** Tekan `F12` lalu `Ctrl + Shift + M` di Chrome untuk mengaktifkan mode tampilan HP (pilih ukuran `412 × 892` agar sesuai proporsi Figma).
+> Tekan `F12` lalu `Ctrl + Shift + M` di Chrome untuk mengaktifkan tampilan layar HP (`412 × 892`).
 
-### Jalankan dengan Custom URL Back-End
-```powershell
-flutter run --dart-define=API_BASE_URL=https://domain-be-kamu.up.railway.app/api/v1
-```
+### Menjalankan di HP Android (dengan `scrcpy`)
+1. Aktifkan **Opsi Pengembang** & **USB Debugging** di HP.
+2. Hubungkan HP ke laptop dengan kabel USB data (mode **Transfer File / MTP**).
+3. Pastikan perangkat terdeteksi (`adb devices`), lalu jalankan:
+   ```powershell
+   flutter run
+   ```
+4. Untuk mirroring layar HP ke laptop, jalankan `scrcpy` di terminal terpisah.
 
-### Build APK Release (Untuk Demo Day)
-```powershell
-flutter build apk --release --dart-define=API_BASE_URL=https://domain-be-kamu.up.railway.app/api/v1
-```
-Output APK berada di: `build/app/outputs/flutter-apk/app-release.apk`.
-
-### Analisis & Unit Test
+### Analisis Kode & Pengujian
 ```powershell
 flutter analyze
 flutter test
 ```
 
----
+### Rilis APK Otomatis
+Repository ini sudah dilengkapi workflow **GitHub Actions** (`.github/workflows/android-release.yml`). Setiap perubahan yang di-push ke branch `main` akan secara otomatis mem-build APK *release* bertanda tangan (*signed*) dan menerbitkannya ke halaman **Releases** di GitHub.
 
-## 4. Panduan Integrasi untuk Tim Back-End
-
-### A. Konfigurasi Base URL
-Ubah `defaultValue` di `lib/core/constants/api_constants.dart` ke URL server *live* (Railway/Render), atau gunakan flag `--dart-define=API_BASE_URL=...` saat build:
-```dart
-static const String baseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'https://api.actionverse.id/api/v1',
-);
-```
-
-### B. Standar Format Respons & Header
-- **Header Request dari Mobile:**
-  - `Content-Type: application/json`
-  - `Accept: application/json`
-  - `Authorization: Bearer <jwt_token>` (otomatis dikirim pada endpoint terproteksi)
-  - `Idempotency-Key: av-<timestamp>-<random>` (dikirim pada aksi mutasi kritis seperti `POST /orders/checkout`, `POST /cart`, `POST /auth/register`, `POST /addresses`, `PATCH /orders/:id/cancel`, dan `POST /admin/products`)
-- **Format JSON Respons Sukses:**
-  ```json
-  {
-    "success": true,
-    "message": "Berhasil mengambil data",
-    "data": {},
-    "meta": {
-      "page": 1,
-      "limit": 12,
-      "totalItems": 48,
-      "totalPages": 4
-    }
-  }
-  ```
-- **Format JSON Respons Error:**
-  ```json
-  {
-    "success": false,
-    "message": "Pesan error yang ditampilkan ke pengguna"
-  }
-  ```
-- **CORS:** Jika Mobile juga dites lewat `flutter run -d chrome`, pastikan server Express mengaktifkan `cors` untuk origin localhost browser.
-
-### C. Daftar Endpoint yang Dipanggil Mobile (`/api/v1`)
-
-| Grup | Method & Endpoint | Keterangan |
-| :--- | :--- | :--- |
-| **Auth** | `POST /auth/register` | Body: `{ name, email, password }` → return `{ token, user }` |
-| | `POST /auth/login` | Body: `{ email, password }` → return `{ token, user }` (`role`: `CUSTOMER` \| `ADMIN`) |
-| | `POST /auth/google` | Body: `{ idToken }` → return `{ token, user }` |
-| | `POST /auth/logout` | Logout sesi |
-| | `GET /auth/me` | Profil user yang sedang login |
-| **Katalog Publik** | `GET /categories` | Daftar kategori (`id, name, slug, imageUrl`) |
-| | `GET /products` | Query: `?search=&category=&inStock=&featured=&sort=&page=&limit=` (`sort`: `newest`, `price_asc`, `price_desc`) |
-| | `GET /products/:id` | Detail produk + `images[]` + `variants[]` |
-| **Wishlist** | `GET /wishlists` | Query opsional: `?inStock=true` |
-| | `POST /wishlists` | Body: `{ productId }` (toggle) |
-| | `DELETE /wishlists/:productId` | Hapus produk dari wishlist |
-| **Cart** | `GET /cart` | Return `{ items[], subtotal, shippingCost, total }` (flat shipping `25000`) |
-| | `POST /cart` | Body: `{ productId, variantId, quantity }` |
-| | `PATCH /cart/:itemId` | Body: `{ quantity }` |
-| | `DELETE /cart/:itemId` | Hapus item keranjang |
-| **Profil & Alamat** | `PUT /profile` | Body: `{ name, phone }` |
-| | `PUT /profile/password` | Body: `{ oldPassword, newPassword }` |
-| | `GET /addresses` | Daftar alamat milik user |
-| | `POST /addresses` | Body: `{ label, recipientName, phone, fullAddress, city, postalCode, isDefault }` |
-| | `PUT /addresses/:id` | Edit alamat / ubah `isDefault` |
-| | `DELETE /addresses/:id` | Hapus alamat |
-| **Checkout & Order** | `POST /orders/checkout` | Body: `{ addressId, paymentMethod }` → transaksi atomik potong stok & kosongkan cart |
-| | `GET /orders` | Riwayat pesanan pelanggan |
-| | `GET /orders/:id` | Detail 1 pesanan + `items[]` |
-| | `PATCH /orders/:id/cancel` | Batalkan order `PENDING` (auto-restock) |
-| **Admin (`ADMIN`)** | `GET /admin/dashboard` | `{ ordersCompleted, totalRevenue, totalCustomers, totalProducts, revenueTrend[], topProducts[] }` |
-| | `GET /admin/products` | Query: `?stockFilter=all\|highest\|lowest\|out_of_stock&search=` |
-| | `POST /admin/products` | Tambah produk + varian |
-| | `PUT /admin/products/:id` | Update produk + varian |
-| | `DELETE /admin/products/:id` | Hapus / nonaktifkan produk |
-| | `GET /admin/orders` | Query: `?search=&status=` |
-| | `PATCH /admin/orders/:id/status` | Body: `{ status }` (`PENDING`, `PROCESSING`, `SHIPPED`, `DELIVERED`, `CANCELLED`) |
-| | `GET /admin/customers` | Query: `?search=` |
-
-### D. Akun Uji Seeder (Demo Day)
-- **Admin:** `admin@actionverse.id` / `Admin123!` (`role: ADMIN`)
-- **Customer:** `raka@actionverse.id` / `User123!` (`role: CUSTOMER`)
-
----
-
-## 5. Validasi & Keamanan Sisi Mobile
-
-1. **Anti Spam-Click / Double-Submit:** `ActionGuard` (`lib/core/utils/action_guard.dart`) mengunci aksi *in-flight* di semua provider dan menonaktifkan tombol selama proses berjalan, didukung header `Idempotency-Key` pada endpoint mutasi kritis.
-2. **Validasi Input Form:** Validasi format email, panjang kata sandi min. 8 karakter + konfirmasi kecocokan, nomor telepon (9–15 digit), dan kode pos (5 digit).
-3. **Validasi Stok & Transaksi:** Pembatasan kuantitas cart (`1 <= qty <= availableStock`), penonaktifan tombol *Checkout* jika stok kurang, dan pembatalan order hanya diizinkan saat status `PENDING`.
-4. **Proteksi Sesi & Error State:** Pembersihan token otomatis saat menerima `401 Unauthorized`, timeout jaringan 20 detik, serta penanganan *Loading*, *Empty State*, dan *Error State + Retry* di setiap layar data API.
+> **Catatan:** File sensitif seperti `.env`, `google-services.json`, `GoogleService-Info.plist`, keystore (`*.jks`, `*.keystore`, `key.properties`), folder `build/`, dan dokumen lokal sudah dikecualikan melalui `.gitignore`.

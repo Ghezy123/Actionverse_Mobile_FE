@@ -48,3 +48,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+*.apk
+*.aab
+
+# Windows & Local Docs (tidak perlu di-push ke repo)
+Thumbs.db
+dokumen.md
