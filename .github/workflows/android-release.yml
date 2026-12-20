@@ -38,6 +38,26 @@ jobs:
           fi
           echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
 
+      - name: Restore Android Release Keystore from GitHub Secret
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/actionverse-release.jks
+            cat <<EOF > android/key.properties
+          storePassword=${KEYSTORE_PASSWORD}
+          keyPassword=${KEY_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          storeFile=actionverse-release.jks
+          EOF
+            echo "✅ Release keystore berhasil dimuat."
+          else
+            echo "⚠️ ANDROID_KEYSTORE_BASE64 belum diset — fallback ke debug keystore."
+          fi
+
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
